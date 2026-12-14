@@ -5,7 +5,8 @@
 useDefault = true
 
 [allowlist]
-description = "False positives: security-kata fixture secrets + env-var curl auth"
+description = "False positives: security-kata fixture secrets, env-var curl auth, Pencil file identifiers"
+regexTarget = "match"
 regexes = [
   # Fixture API key used in the "spot the hardcoded secret" code-review kata
   # (lives in git history: exercises/security.ts, old seed.ts). Not a real key.
@@ -16,6 +17,8 @@ regexes = [
   # value is an env var injected at runtime, never a literal in the file.
   '''\$SONAR_TOKEN''',
   '''\$\{SONAR_TOKEN\}''',
+  # Pencil writes this identifier into every .pen file; generic-api-key mistakes it for a key.
+  '''fileToken"?\s*:''',
 ]
 paths = [
   '''scripts/sonar-dump\.sh''',
