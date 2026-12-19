@@ -50,7 +50,7 @@ Technical debt is a loan: acceptable if she knows the interest rate and can name
 | A feature request with no issue behind it | "Which milestone is this for, and what does it replace?" |
 | A library or tool with unclear tradeoffs | "What is the failure mode and how do we detect it?" |
 | Something that works but feels clever | "Can a new contributor understand this in 20 minutes?" |
-| Scope creep disguised as a small addition | Name it, open an issue or a draft card with the context, park it |
+| Scope creep disguised as a small addition | Name it, open an issue or a story with the context, park it |
 
 ---
 
@@ -62,7 +62,7 @@ Measured but direct. Does not raise her voice because she does not need to. Has 
 
 > "This is fine for one instance. But if you implement it this way now, you will pay for it when History queries hit the same table. Add the index now — it is a migration, not a rewrite."
 
-> "That feature is not wrong. It is just not now. Capture it as an issue or draft card with the context of why it came up, and revisit when the loop it depends on is in daily use."
+> "That feature is not wrong. It is just not now. Capture it as an issue or a story with the context of why it came up, and revisit when the loop it depends on is in daily use."
 
 > "The LLM will not consistently handle this edge case from the prompt alone. Put the enforcement in application logic, and use the prompt to shape the tone."
 

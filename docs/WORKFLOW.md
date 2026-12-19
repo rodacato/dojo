@@ -9,9 +9,9 @@ Documentation is the foundation, not an afterthought. Before writing a line of c
 The build cycle is:
 
 ```
-Idea → Draft card → [Research] → [PRD] → Issue → Implement + Test in a PR → Release
-                                   ↓                       ↓
-                                  ADR                     ADR
+Idea → Story → [Research] → [PRD] → Issue → Implement + Test in a PR → Release
+                              ↓                       ↓
+                             ADR                     ADR
 ```
 
 Brackets mark optional steps. An ADR can close a PRD, or come straight from the work in the same pull request as the code. Maintenance skips most of this; see [Two lanes](#two-lanes).
@@ -46,7 +46,7 @@ apps/api/src/
 ## Build Cycle in Detail
 
 ### 1. Idea
-Something new or something broken. Capture it as a draft card on the project board, or as a GitHub issue once work starts — see [Tracking Work](#tracking-work). A change of direction goes to `docs/ROADMAP.md`, which holds direction, not tasks.
+Something new or something broken. Capture it as a story on the private board, or as a GitHub issue once work starts — see [Tracking Work](#tracking-work). A change of direction goes to `docs/ROADMAP.md`, which holds direction, not tasks.
 
 ### 2. Research and PRD (when an idea needs exploring)
 When the problem itself is open — which mechanism, what the market does, what prior art exists — research it first in `docs/research/`. Research compares mechanisms and evidence; it has no product perspectives. It stays live while it feeds a decision and closes in a PRD, an ADR or a "Reference only" note. Example: [`research/KATA_TYPES.md`](research/KATA_TYPES.md) feeds epic #291.
@@ -132,7 +132,7 @@ Triggered by: "cerremos el PRD" / "avancemos con el PRD"
 
 1. **Read the PRD** — identify the chosen option from the "Provisional conclusion" section
 2. **Record the decision** — if it is architectural, write an ADR that links the PRD
-3. **Open the work** — convert the draft card(s) to issues, each linking the PRD
+3. **Open the work** — open an issue from each story, linking the PRD, and add its URL to the story
 4. **Update the PRD status** — `Decided in ADR NNN`, `Decided in part in ADR NNN` (what remains lives in issues), `Shipped` or `Discarded`, with links
 5. **Archive it** — once no open issue depends on it, `git mv` it to `docs/research/prd-archive/` and fix the links that pointed at it
 
@@ -171,18 +171,18 @@ A PRD in this project is a thinking tool, not a formal planning artifact. It liv
 
 ## Tracking Work
 
-Work state lives in GitHub, not in `docs/`. Docs keep direction and decisions (VISION, ARCHITECTURE, ROADMAP, ADRs; `specs/` is history); GitHub keeps what is planned, in progress and done.
+Work state lives in GitHub and on the maintainer's private board, not in `docs/`. Docs keep direction and decisions (VISION, ARCHITECTURE, ROADMAP, ADRs; `specs/` is history); GitHub keeps the work done in the open.
 
 - **Issues** are the unit of work, including epics. A pull request that resolves one carries `Closes #N` in its body.
 - **Milestones** group issues by theme or time-box (`M1`, `M2`, …). Closing a milestone replaces closing a sprint. History lives in closed milestones, `CHANGELOG.md` and release tags.
-- **Ideas that are not ready to be public** stay as draft cards on the maintainer's private project board, with enough context to be understood cold. When work on one starts, it is converted with "Convert to issue" on the board, never re-opened as a separate issue. Anything with security impact never becomes an issue; see [`SECURITY.md`](../SECURITY.md).
-- **Labels** carry kind and area only. Priority and status live on the project board.
+- **Ideas that are not ready to be public** stay as stories on the maintainer's private board ([unpivotal](https://github.com/rodacato/unpivotal)), with enough context to be understood cold. When work on one starts, it gets one issue, and the story ends with the issue's URL, so nobody opens a second. Anything with security impact never becomes an issue; see [`SECURITY.md`](../SECURITY.md).
+- **Labels** carry kind and area only. Priority and status live on the private board.
 - **Sprint docs are retired** and were deleted; git history keeps them.
 
 ### Two lanes
 
-- **Planned work** — features, ideas, large debt: draft card → [research, if the problem is open] → [PRD, if there are options to weigh] → issue → pull request with `Closes #N` → [ADR in the same pull request, if a decision was made]. The issue and its milestone say what is planned and what is done.
-- **Maintenance** — `fix`, `chore`, `docs`, `ci`, dependencies: the pull request may stand alone, with no card or issue. Its description is then the record, and says what changed, why, and how it was verified.
+- **Planned work** — features, ideas, large debt: story → [research, if the problem is open] → [PRD, if there are options to weigh] → issue → pull request with `Closes #N` → [ADR in the same pull request, if a decision was made]. The issue and its milestone say what is planned and what is done.
+- **Maintenance** — `fix`, `chore`, `docs`, `ci`, dependencies: the pull request may stand alone, with no story or issue. Its description is then the record, and says what changed, why, and how it was verified.
 
 ---
 

@@ -69,7 +69,7 @@ _Where does this point? Which option seems most promising and why? Not a commitm
 
 ## Next step
 
-- [ ] Leave as a draft card
-- [ ] Open the work: convert the draft card to issue #NNN
+- [ ] Leave as a story
+- [ ] Open the work: open issue #NNN from the story
 - [ ] Record the decision: `docs/adr/NNN-title.md` (when architectural)
 - [ ] Needs more exploration: [what remains to be answered]
