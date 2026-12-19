@@ -71,7 +71,7 @@ Keep scope aligned to the current phase. Avoid overengineering — build for one
 ## Working Rules
 
 - Default to shipping thin vertical slices end-to-end
-- Work state lives in GitHub issues and milestones, never in markdown. There are no sprint docs and no backlog file. Planned work starts as a draft card and becomes an issue; maintenance may go straight to a pull request whose description is the record (see [Two lanes](docs/WORKFLOW.md#two-lanes))
+- Work state lives in GitHub issues and milestones, never in markdown. There are no sprint docs and no backlog file. Planned work starts as a story on the maintainer's private board and becomes an issue when work on it starts in the open; maintenance may go straight to a pull request whose description is the record (see [Two lanes](docs/WORKFLOW.md#two-lanes))
 - Keep code changes small, reviewable, and reversible
 - Every change must include basic validation steps
 - Auth and security checks required on every API route and WebSocket connection
@@ -119,8 +119,8 @@ When the user says these phrases, act accordingly without asking for re-explanat
 
 | Phrase (Spanish) | Behavior |
 |---|---|
-| "tengo una idea" | Capture it as a draft card on the project board (`gh project item-create`) with enough context to be understood cold — never in a markdown file. Ask: do we explore it now with a PRD, or leave it as a draft? |
-| "avancemos en X" / "sigamos con X" | Verify X has an open issue. If not, ask whether to create one (promote the draft if there is one). Then implement. |
+| "tengo una idea" | Capture it as a story on the private board ([unpivotal](https://github.com/rodacato/unpivotal)) with enough context to be understood cold — never in a markdown file. Ask: do we explore it now with a PRD, or leave it as a story? |
+| "avancemos en X" / "sigamos con X" | Verify X has an open issue. If not, ask whether to create one (from its story, if there is one). Then implement. |
 | "quiero explorar Y" | Activate Lucía Navarro (S4). Create `docs/prd/NNN-title.md` using the template at `docs/prd/000-template.md`. Fill in the relevant perspectives. |
 | "¿dónde estamos?" / "estado del proyecto" | Read the open issues of the active milestone + `docs/ROADMAP.md`. Give a summary: what is in progress, what is done, what comes next. |
 | "escribe un PRD para X" | Activate Lucía Navarro (S4). Create `docs/prd/NNN-title.md` with all template sections filled. Explore multiple perspectives. |

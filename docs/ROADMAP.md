@@ -2,7 +2,7 @@
 
 > **Status:** Canonical · **Last reviewed:** 2026-11-02
 
-Where dojo is going, what is built, and what it will not do. No dates: this is a personal project. Work state (planned, in progress, done) lives in GitHub issues, milestones and the project board, see [Tracking Work](WORKFLOW.md#tracking-work). Past decisions live in [`adr/`](adr/).
+Where dojo is going, what is built, and what it will not do. No dates: this is a personal project. Work state (planned, in progress, done) lives in GitHub issues, milestones and the maintainer's private board, see [Tracking Work](WORKFLOW.md#tracking-work). Past decisions live in [`adr/`](adr/).
 
 ---
 

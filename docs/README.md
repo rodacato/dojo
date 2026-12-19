@@ -40,7 +40,7 @@ Edit when reality changes. Always reflects current behavior.
 
 ### Live — active work
 
-There is no live work document in `docs/`. What is planned, in progress and done lives in GitHub issues and milestones; ideas that are not ready to be public stay as cards on the maintainer's private project board. See [`WORKFLOW.md`](WORKFLOW.md#tracking-work).
+There is no live work document in `docs/`. What is planned, in progress and done lives in GitHub issues and milestones; ideas that are not ready to be public stay as stories on the maintainer's private board. See [`WORKFLOW.md`](WORKFLOW.md#tracking-work).
 
 ### History — append-only
 
@@ -68,5 +68,5 @@ Useful while a decision is forming, then either becomes an issue (and an ADR, wh
 - **Adding canonical doc?** Update this map.
 - **Closing a PRD?** Follow the [Close a PRD](WORKFLOW.md#playbook-close-a-prd) playbook.
 - **Making an architectural decision?** Write an ADR in [`adr/`](adr/). Never delete an ADR — amend it for a refinement, or supersede it (in part) with a new one; see [WORKFLOW](WORKFLOW.md#3-adr-for-architectural-decisions).
-- **Tracking work?** A draft card or a GitHub issue — see [Two lanes](WORKFLOW.md#two-lanes). Never a document in `docs/`.
+- **Tracking work?** A story on the private board or a GitHub issue — see [Two lanes](WORKFLOW.md#two-lanes). Never a document in `docs/`.
 - **Found a doc that does not fit any folder above?** It probably should not exist, or this map needs a new category. Ask first.
