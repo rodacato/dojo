@@ -1,5 +1,6 @@
 import type { ErrorHandler } from 'hono'
 import { HTTPException } from 'hono/http-exception'
+import { routePath } from 'hono/route'
 import type { ErrorReporterPort } from '../observability/ports'
 import type { AppEnv } from './app-env'
 import { domainErrorToStatus } from './domain-error-status'
@@ -22,7 +23,7 @@ export function createErrorHandler(errorReporter: ErrorReporterPort): ErrorHandl
       source: 'api',
       // The pattern, so reports group by endpoint; the raw path is in the
       // request's http.request log line, found by requestId.
-      route: c.req.routePath,
+      route: routePath(c),
       method: c.req.method,
       userId: c.get('user')?.id,
       requestId: c.get('requestId'),

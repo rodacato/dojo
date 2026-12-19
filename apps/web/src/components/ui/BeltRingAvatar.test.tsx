@@ -71,17 +71,13 @@ describe('BeltRingAvatar', () => {
     it('colors the ring through the belt token for the given rank', () => {
       render(<BeltRingAvatar src={SRC} rank="green" />)
 
-      expect(byBelt('green')).toHaveStyle({
-        boxShadow: '0 0 0 2px var(--color-belt-green)',
-      })
+      expect(byBelt('green').style.boxShadow).toBe('0 0 0 2px var(--color-belt-green)')
     })
 
     it('resolves a different belt token per rank rather than a fixed color', () => {
       render(<BeltRingAvatar src={SRC} rank="black" />)
 
-      expect(byBelt('black')).toHaveStyle({
-        boxShadow: '0 0 0 2px var(--color-belt-black)',
-      })
+      expect(byBelt('black').style.boxShadow).toBe('0 0 0 2px var(--color-belt-black)')
     })
   })
 

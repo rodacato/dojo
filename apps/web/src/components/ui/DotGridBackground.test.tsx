@@ -182,7 +182,7 @@ describe('DotGridBackground', () => {
       stubLayoutBox(320, 64)
       const { container } = render(<DotGridBackground />)
 
-      expect(dotAt(getDots(getRoot(container)), 0).style.transition).toBe('opacity 0.3s ease')
+      expect(dotAt(getDots(getRoot(container)), 0).style.transition).toBe('opacity 0.3s')
     })
   })
 

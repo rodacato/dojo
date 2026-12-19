@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { Hono } from 'hono'
 import type { AppEnv } from './app-env'
+import { matchedRoute } from './matchedRoute'
 import { initMetrics } from '../observability/prometheus'
 
 export interface RegisterMetricsOptions {
@@ -22,10 +23,11 @@ export function registerMetrics(app: Hono<AppEnv>, opts: RegisterMetricsOptions)
     const start = process.hrtime.bigint()
     await next()
     const seconds = Number(process.hrtime.bigint() - start) / 1e9
-    // routePath is the matched pattern (e.g. /sessions/:id); '/*' means no
+    // The matched pattern (e.g. /sessions/:id); '/*' means no
     // product route matched — collapse it so random 404 probes can't blow up
     // label cardinality.
-    const route = c.req.routePath === '/*' ? 'unmatched' : c.req.routePath
+    const matched = matchedRoute(c)
+    const route = matched === '/*' ? 'unmatched' : matched
     metrics.httpRequestDuration.observe(
       { method: c.req.method, route, status_code: String(c.res.status) },
       seconds,
