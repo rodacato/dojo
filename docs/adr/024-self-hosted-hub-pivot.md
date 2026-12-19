@@ -44,3 +44,6 @@ The instinct was to broaden into a generic, multi-tenant, enterprise-ready learn
 
 - Whether the **secrets UI** (rotate LLM key without redeploy, encrypted at rest) enters this program or stays a standalone backlog item.
 - The exact shape of the Knowledge/Library context (guides-reuse-Learning vs fully separate; bookmark model).
+
+## Amendment, 2026-12-19
+The private board in decision 7 is no longer a GitHub Project. It is a project on [unpivotal](https://github.com/rodacato/unpivotal), the maintainer's own tracker. Issues and milestones stay on GitHub for work done in the open, and an issue is opened from its story.
