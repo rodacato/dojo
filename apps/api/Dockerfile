@@ -27,6 +27,7 @@ RUN pnpm install --frozen-lockfile --prod
 
 # Stage 5: production runtime (no source, no dev tools, no package managers)
 FROM node:24.23.0-alpine AS runner
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 WORKDIR /app
