@@ -56,6 +56,18 @@ describe('requestLoggerMiddleware', () => {
     expect(emitted[0]!.fields['durationMs']).toBeGreaterThanOrEqual(0)
   })
 
+  it('names the route that answered, not a later one or a sub-app middleware that also matches', async () => {
+    const app = buildApp()
+    app.get('/katas/daily', (c) => c.json({ ok: true }))
+    app.get('/katas/:id', (c) => c.json({ ok: true }))
+    const sub = new Hono<AppEnv>()
+    sub.use('*', async (_c, next) => next())
+    app.route('/', sub)
+    await app.request('/katas/daily')
+
+    expect(emitted[0]!.fields['route']).toBe('/katas/daily')
+  })
+
   it('logs 4xx at warn and 5xx at error', async () => {
     const app = buildApp()
     await app.request('/missing')

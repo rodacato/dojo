@@ -1,6 +1,7 @@
 import type { MiddlewareHandler } from 'hono'
 import { log, runWithLogContext } from '../../observability/logger'
 import type { AppEnv } from '../app-env'
+import { matchedRoute } from '../matchedRoute'
 
 const QUIET_PATHS = new Set(['/health', '/metrics'])
 
@@ -22,7 +23,7 @@ export const requestLoggerMiddleware: MiddlewareHandler<AppEnv> = async (c, next
 
     log[levelFor(status)]('http.request', {
       method: c.req.method,
-      route: c.req.routePath,
+      route: matchedRoute(c),
       path: c.req.path,
       status,
       durationMs: Math.round(performance.now() - startedAt),
