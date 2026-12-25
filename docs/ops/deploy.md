@@ -85,7 +85,7 @@ never becomes a build arg or an image `ENV`. `SENTRY_AUTH_TOKEN` is the one buil
 Actions → **Deploy** → **Run workflow** from `master`, with `action` = `setup`. It installs
 kamal-proxy, boots the accessories, and deploys both services.
 
-Only as an emergency, the same can run from a machine with SSH access to the host, Kamal 2.12.0,
+Only as an emergency, the same can run from a machine with SSH access to the host, Kamal 2.13.0,
 and every name above exported: `kamal setup -c config/deploy.api.yml`, then
 `kamal setup -c config/deploy.web.yml`.
 
