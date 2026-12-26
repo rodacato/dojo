@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Stage 1: build
-FROM node:24.23.0-alpine AS builder
+FROM node:24.24.0-alpine AS builder
 RUN npm install -g pnpm@10.34.9
 WORKDIR /app
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml .npmrc ./
