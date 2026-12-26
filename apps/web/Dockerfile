@@ -46,7 +46,7 @@ RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN \
   pnpm --filter=@dojo/web build
 
 # Stage 2: serve with Nginx
-FROM nginx:1.31.10-alpine3.24 AS runner
+FROM nginx:1.31.11-alpine3.24 AS runner
 RUN apk upgrade --no-cache brotli-libs busybox curl libcrypto3 libcurl libssl3 libxml2 ssl_client
 COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
 COPY apps/web/nginx.conf.template /etc/nginx/templates/default.conf.template
