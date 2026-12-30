@@ -1,0 +1,6 @@
+# Invented values in test files, reviewed 2026-12-30. Each line silences one finding in one commit, so the rule still catches new ones.
+4ad61b110ec69f8c11f0ec1832f0977c552a8694:apps/api/src/infrastructure/http/routes/scroll-progress.test.ts:generic-api-key:38
+74d4ea8b80b7037d376f9953cb1b903c1d7387ee:apps/api/src/config-checks.test.ts:generic-api-key:15
+75550939d426c6a05330f563129141c08a52545c:apps/api/src/infrastructure/http/routes/preferences.test.ts:generic-api-key:70
+75550939d426c6a05330f563129141c08a52545c:apps/api/src/infrastructure/http/routes/ws.test.ts:generic-api-key:92
+94180eb179f4f82e65b684bab6d68efabf74eef6:apps/api/src/application/scrolls/scrollProgress.test.ts:generic-api-key:13
