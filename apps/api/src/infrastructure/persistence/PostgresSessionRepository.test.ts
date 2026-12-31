@@ -33,6 +33,7 @@ function sessionRow(over: Record<string, unknown> = {}) {
     level: null,
     startedAt: STARTED,
     completedAt: COMPLETED,
+    sharedAt: null,
     attempts: [],
     ...over,
   }

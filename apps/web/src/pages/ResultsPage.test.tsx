@@ -11,6 +11,7 @@ vi.mock('../lib/api', () => ({
     getSession: vi.fn(),
     getFeedback: vi.fn(),
     retryEvaluation: vi.fn(),
+    shareSession: vi.fn().mockResolvedValue({ ok: true }),
   },
 }))
 
@@ -422,6 +423,21 @@ describe('ResultsPage', () => {
 
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('/share/s1'))
     expect(await screen.findByText('Link copied!')).toBeInTheDocument()
+  })
+
+  it('hands out no link when the result could not be made public', async () => {
+    const user = userEvent.setup()
+    const writeText = vi.fn()
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    mockedApi.getSession.mockResolvedValue(makeSession({ finalAttempt: makeAttempt({ verdict: 'passed' }) }))
+    mockedApi.shareSession.mockRejectedValueOnce(new Error('500'))
+
+    renderAt('/results/s1')
+    await user.click(await screen.findByRole('button', { name: 'Share' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't share this result.")
+    expect(mockedApi.shareSession).toHaveBeenCalledWith('s1')
+    expect(writeText).not.toHaveBeenCalled()
   })
 
   it('shows the verdict once, with no share preview repeating it', async () => {

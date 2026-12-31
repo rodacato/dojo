@@ -1,6 +1,6 @@
 import { SUMI } from '../sumi'
 import { Hono } from 'hono'
-import { eq, sql } from 'drizzle-orm'
+import { and, eq, isNotNull, sql } from 'drizzle-orm'
 import satori from 'satori'
 import { Resvg } from '@resvg/resvg-js'
 import { db } from '../../persistence/drizzle/client'
@@ -87,7 +87,7 @@ shareRoutes.get('/share/:sessionId{[^/]+\\.png$}', async (c) => {
     .from(sessions)
     .innerJoin(katas, eq(sessions.kataId, katas.id))
     .innerJoin(users, eq(sessions.userId, users.id))
-    .where(eq(sessions.id, sessionId))
+    .where(and(eq(sessions.id, sessionId), isNotNull(sessions.sharedAt)))
     .limit(1)
 
   // Same gate as the JSON endpoint: the card is cached as immutable, so an
@@ -224,7 +224,7 @@ shareRoutes.get('/share/:sessionId', uuidParam('sessionId', { error: 'Not found'
     .from(sessions)
     .innerJoin(katas, eq(sessions.kataId, katas.id))
     .innerJoin(users, eq(sessions.userId, users.id))
-    .where(eq(sessions.id, sessionId))
+    .where(and(eq(sessions.id, sessionId), isNotNull(sessions.sharedAt)))
     .limit(1)
 
   if (!row || (row.status !== 'completed' && row.status !== 'failed')) {
