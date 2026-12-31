@@ -1,9 +1,9 @@
 import type { KataType, Difficulty } from '@dojo/shared'
 
 const TYPE_STYLES: Record<KataType, string> = {
-  code: 'bg-type-code text-primary',
-  chat: 'bg-type-chat text-primary',
-  whiteboard: 'bg-type-whiteboard text-primary',
+  code: 'bg-type-code text-on-accent',
+  chat: 'bg-type-chat text-on-accent',
+  whiteboard: 'bg-type-whiteboard text-on-accent',
   review: 'bg-type-review/20 text-primary border border-type-review/40',
 }
 

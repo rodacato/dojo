@@ -28,7 +28,7 @@ describe('TypeBadge', () => {
     ['whiteboard', 'bg-type-whiteboard'],
   ])('applies the token background class for the %s variant', (type, bgClass) => {
     render(<TypeBadge type={type} />)
-    expect(screen.getByText(type.toUpperCase())).toHaveClass(bgClass, 'text-primary')
+    expect(screen.getByText(type.toUpperCase())).toHaveClass(bgClass, 'text-on-accent')
   })
 
   it('gives the review variant its distinct type-colour + border styling', () => {

@@ -45,5 +45,10 @@ describe('text colour tokens keep WCAG AA contrast (4.5:1)', () => {
     it(`${theme} on-accent on accent (filled buttons)`, () => {
       expect(contrast(t['on-accent']!, t['accent']!)).toBeGreaterThanOrEqual(4.5)
     })
+    for (const type of ['type-code', 'type-chat', 'type-whiteboard']) {
+      it(`${theme} on-accent on ${type} (filled type badges)`, () => {
+        expect(contrast(t['on-accent']!, t[type]!)).toBeGreaterThanOrEqual(4.5)
+      })
+    }
   }
 })
