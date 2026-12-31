@@ -232,6 +232,13 @@
       "when": 1793924647570,
       "tag": "0032_session_token_hash",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798679936366,
+      "tag": "0033_user_time_zone",
+      "breakpoints": true
     }
   ]
 }

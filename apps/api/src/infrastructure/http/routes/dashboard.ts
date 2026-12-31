@@ -9,8 +9,9 @@ import { UserId } from '../../../domain/shared/types'
 import { requireAuth } from '../middleware/auth'
 import type { AppEnv } from '../app-env'
 import { isEligiblePractice } from '../../persistence/eligible-practice'
-import { loadPracticeDays, loadPracticeMetrics } from '../../persistence/practice-metrics'
-import { verdictSubquery, calculateStreak } from './query-helpers'
+import { loadPracticeDays, loadPracticeMetrics, practiceDay } from '../../persistence/practice-metrics'
+import { calculateStreak, DEFAULT_TIME_ZONE, startOfDay, startOfWeek } from '../../../domain/practice/practice-day'
+import { verdictSubquery } from './query-helpers'
 
 export const dashboardRoutes = new Hono<AppEnv>()
 
@@ -18,23 +19,16 @@ export const dashboardRoutes = new Hono<AppEnv>()
 // GET /dashboard
 // ---------------------------------------------------------------------------
 
-/** Monday, like the week strip the count sits beside: a Sunday still belongs to its own week. */
-export function startOfWeek(date: Date): Date {
-  const start = new Date(date)
-  start.setDate(start.getDate() - ((start.getDay() + 6) % 7))
-  start.setHours(0, 0, 0, 0)
-  return start
-}
-
 dashboardRoutes.get('/dashboard', requireAuth, async (c) => {
-  const user = c.get('user') as { id: string }
+  const user = c.get('user')
   const userId = user.id
+  const timeZone = user.timeZone ?? DEFAULT_TIME_ZONE
 
   const today = new Date()
-  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  const todayStart = startOfDay(today, timeZone)
   const thirtyDaysAgo = new Date()
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
-  const weekStart = startOfWeek(today)
+  const weekStart = startOfWeek(today, timeZone)
 
   // Expiring a session changes what every read below sees, so it finishes first.
   const activeSessionId = await useCases.resolveActiveSession.execute(UserId(userId))
@@ -52,7 +46,7 @@ dashboardRoutes.get('/dashboard', requireAuth, async (c) => {
   ] = await Promise.all([
     db
       .select({
-        date: sql<string>`DATE(${sessions.startedAt})::text`,
+        date: practiceDay(timeZone),
         count: count(),
       })
       .from(sessions)
@@ -61,7 +55,7 @@ dashboardRoutes.get('/dashboard', requireAuth, async (c) => {
         gte(sessions.startedAt, thirtyDaysAgo),
         isEligiblePractice(),
       ))
-      .groupBy(sql`DATE(${sessions.startedAt})`),
+      .groupBy(sql`1`),
     db
       .select({
         id: sessions.id,
@@ -106,13 +100,13 @@ dashboardRoutes.get('/dashboard', requireAuth, async (c) => {
       .innerJoin(sessions, eq(attempts.sessionId, sessions.id))
       .where(and(eq(sessions.userId, userId), eq(attempts.isFinalEvaluation, true))),
     loadPracticeMetrics(db, userId, weekStart),
-    loadPracticeDays(db, userId),
+    loadPracticeDays(db, userId, timeZone),
     db.query.userPreferences.findFirst({ where: eq(userPreferences.userId, userId) }),
     useCases.calculateBelt.execute(UserId(userId)),
-    useCases.pickDailyKata.execute(UserId(userId)),
+    useCases.pickDailyKata.execute(UserId(userId), timeZone),
   ])
 
-  const streak = calculateStreak(practiceDays)
+  const streak = calculateStreak(practiceDays, timeZone)
 
   // With a daily kata, only it completes today; a kata chosen in Choose a kata does not (ADR-034).
   const todayRow = todayRows[0]?.isDaily || !dailyKata ? todayRows[0] : undefined

@@ -1,7 +1,8 @@
 import type { Kata } from '../../domain/content/kata'
 import type { KataFilters, KataRepositoryPort } from '../../domain/content/ports'
 import type { UserPreferencesPort } from '../../domain/identity/ports'
-import { startOfDay, todaysKataId, type DailyKataCandidatesPort } from '../../domain/practice/daily-kata'
+import { todaysKataId, type DailyKataCandidatesPort } from '../../domain/practice/daily-kata'
+import { startOfDay } from '../../domain/practice/practice-day'
 import type { UserId } from '../../domain/shared/types'
 
 interface Deps {
@@ -13,11 +14,11 @@ interface Deps {
 export class GetKataOptions {
   constructor(private readonly deps: Deps) {}
 
-  async execute(params: { userId: UserId; filters: KataFilters; now?: Date }): Promise<Kata[]> {
+  async execute(params: { userId: UserId; filters: KataFilters; timeZone: string; now?: Date }): Promise<Kata[]> {
     const now = params.now ?? new Date()
     const [prefs, pool] = await Promise.all([
       this.deps.preferencesRepo.findByUserId(params.userId),
-      this.deps.dailyKatas.findDailyCandidates(params.userId, startOfDay(now)),
+      this.deps.dailyKatas.findDailyCandidates(params.userId, startOfDay(now, params.timeZone)),
     ])
 
     const mergedFilters: KataFilters = {
@@ -26,7 +27,7 @@ export class GetKataOptions {
       interests: params.filters.interests ?? (prefs?.interests?.length ? prefs.interests : undefined),
       randomness: params.filters.randomness ?? prefs?.randomness ?? undefined,
       // Choosing today's kata here would spoil the daily surprise (ADR-034).
-      excludeKataId: todaysKataId(pool, params.userId, now, prefs) ?? undefined,
+      excludeKataId: todaysKataId(pool, params.userId, now, prefs, params.timeZone) ?? undefined,
     }
 
     return this.deps.kataRepo.findEligible(params.userId, mergedFilters)

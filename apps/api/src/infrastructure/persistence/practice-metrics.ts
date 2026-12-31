@@ -3,12 +3,17 @@ import type { DB } from './drizzle/client'
 import { katas, sessions } from './drizzle/schema'
 import { isEligiblePractice } from './eligible-practice'
 
-export async function loadPracticeDays(db: DB, userId: string): Promise<string[]> {
+/** The calendar day a session started on, in the learner's zone. Group by its position: a parameter never matches itself. */
+export function practiceDay(timeZone: string) {
+  return sql<string>`DATE(${sessions.startedAt} AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone})::text`
+}
+
+export async function loadPracticeDays(db: DB, userId: string, timeZone: string): Promise<string[]> {
   const rows = await db
-    .select({ date: sql<string>`DATE(${sessions.startedAt})::text` })
+    .select({ date: practiceDay(timeZone) })
     .from(sessions)
     .where(and(eq(sessions.userId, userId), isEligiblePractice()))
-    .groupBy(sql`DATE(${sessions.startedAt})`)
+    .groupBy(sql`1`)
   return rows.map((row) => row.date)
 }
 

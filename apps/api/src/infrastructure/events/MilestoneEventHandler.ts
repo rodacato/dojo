@@ -3,7 +3,8 @@ import type { SessionCompleted, SessionFailed } from '../../domain/practice/even
 import type { Verdict } from '../../domain/practice/values'
 import { topicsInCluster, type KataType } from '@dojo/shared'
 import type { InMemoryEventBus } from './InMemoryEventBus'
-import { attempts, katas, sessions, userMilestones } from '../persistence/drizzle/schema'
+import { attempts, katas, sessions, userMilestones, users } from '../persistence/drizzle/schema'
+import { calculateStreak } from '../../domain/practice/practice-day'
 import type { DB } from '../persistence/drizzle/client'
 import { isEligiblePractice } from '../persistence/eligible-practice'
 
@@ -128,27 +129,16 @@ async function getCurrentStreak(db: DB, userId: string): Promise<number> {
   const thirtyDaysAgo = new Date()
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
 
-  const heatmapRows = await db
-    .select({ date: sql<string>`DATE(${sessions.startedAt})::text` })
+  const timeZone = sql<string>`COALESCE(${users.timeZone}, 'UTC')`
+  const rows = await db
+    .select({
+      date: sql<string>`DATE(${sessions.startedAt} AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone})::text`,
+      timeZone,
+    })
     .from(sessions)
+    .innerJoin(users, eq(sessions.userId, users.id))
     .where(and(eq(sessions.userId, userId), isEligiblePractice(), gte(sessions.startedAt, thirtyDaysAgo)))
-    .groupBy(sql`DATE(${sessions.startedAt})`)
+    .groupBy(sql`1, 2`)
 
-  const dates = heatmapRows.map((r) => r.date)
-  if (dates.length === 0) return 0
-
-  const dateSet = new Set(dates)
-  const today = new Date().toISOString().slice(0, 10)
-  let streak = 0
-  const current = new Date()
-  if (!dateSet.has(today)) current.setDate(current.getDate() - 1)
-
-  while (true) {
-    const dateStr = current.toISOString().slice(0, 10)
-    if (!dateSet.has(dateStr)) break
-    streak++
-    current.setDate(current.getDate() - 1)
-  }
-
-  return streak
+  return calculateStreak(rows.map((r) => r.date), rows[0]?.timeZone)
 }

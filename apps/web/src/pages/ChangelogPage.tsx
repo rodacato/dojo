@@ -13,6 +13,13 @@ const ENTRIES: ChangelogEntry[] = [
   {
     date: '2026-12-30',
     phase: 'Practice',
+    title: 'Your day ends at your midnight',
+    description:
+      "Today's kata, your streak and your week used to follow UTC, so an evening kata in Mexico counted for tomorrow. They now follow the time zone of your browser.",
+  },
+  {
+    date: '2026-12-30',
+    phase: 'Practice',
     title: 'Room for the long katas',
     description:
       'Choose a kata now goes up to 45 minutes. The whiteboard katas all ran longer than the old limit, so nobody could open one. Engawa also fits a phone now, and says so when the sandbox is down instead of blaming your code.',

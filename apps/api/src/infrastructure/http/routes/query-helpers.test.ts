@@ -1,7 +1,8 @@
 import { describe, expect, it, afterEach, vi } from 'vitest'
 import type { SQL } from 'drizzle-orm'
 import { attempts, sessions } from '../../persistence/drizzle/schema'
-import { calculateStreak, verdictSubquery } from './query-helpers'
+import { calculateStreak } from '../../../domain/practice/practice-day'
+import { verdictSubquery } from './query-helpers'
 
 // verdictSubquery builds a drizzle SQL fragment. We assert on its queryChunks:
 // StringChunks carry literal SQL text; Column/Table chunks ARE the schema

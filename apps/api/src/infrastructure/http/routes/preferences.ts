@@ -3,6 +3,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { db } from '../../persistence/drizzle/client'
 import { userPreferences, users } from '../../persistence/drizzle/schema'
+import { isTimeZone } from '../../../domain/practice/practice-day'
 import { requireAuth } from '../middleware/auth'
 import type { AppEnv } from '../app-env'
 
@@ -44,6 +45,7 @@ const preferencesSchema = z.object({
   interests: z.array(z.string()).optional(),
   randomness: z.number().min(0).max(1).optional(),
   goalWeeklyTarget: z.number().int().min(1).max(7).optional(),
+  timeZone: z.string().max(64).refine(isTimeZone).optional(),
 })
 
 function presentFields<T extends object>(fields: T) {
@@ -58,8 +60,8 @@ preferencesRoutes.put('/preferences', requireAuth, async (c) => {
   const parsed = preferencesSchema.safeParse(body)
   if (!parsed.success) return c.json({ error: 'Invalid preferences' }, 400)
 
-  const { reminderEnabled, reminderHour, email, level, interests, randomness, goalWeeklyTarget } = parsed.data
-  const userFields = presentFields({ reminderEnabled, reminderHour, email })
+  const { reminderEnabled, reminderHour, email, level, interests, randomness, goalWeeklyTarget, timeZone } = parsed.data
+  const userFields = presentFields({ reminderEnabled, reminderHour, email, timeZone })
   const practiceFields = presentFields({ level, interests, randomness, goalWeeklyTarget })
 
   if (Object.keys(userFields).length > 0) {

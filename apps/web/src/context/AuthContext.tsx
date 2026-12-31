@@ -9,6 +9,13 @@ interface AuthContextValue {
   logout: () => Promise<void>
 }
 
+// Saved before the first page asks for data, so "today" is already the learner's own.
+async function withBrowserTimeZone(user: UserDTO): Promise<UserDTO> {
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
+  if (!timeZone || user.timeZone === timeZone) return user
+  return api.updatePreferences({ timeZone }).then(() => ({ ...user, timeZone }), () => user)
+}
+
 const AuthContext = createContext<AuthContextValue>({ user: null, loading: true, logout: async () => {} })
 
 export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
@@ -22,6 +29,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     }
     api
       .getMe()
+      .then(withBrowserTimeZone)
       .then(setUser)
       .catch(() => setUser(null))
       .finally(() => setLoading(false))

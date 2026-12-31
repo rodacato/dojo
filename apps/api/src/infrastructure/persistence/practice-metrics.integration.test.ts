@@ -137,10 +137,23 @@ describe.skipIf(!url)('practice metrics against Postgres', () => {
   })
 
   it('lists every practiced day, however old, and only those', async () => {
-    const days = await loadPracticeDays(db, userId)
+    const days = await loadPracticeDays(db, userId, 'UTC')
 
     expect(new Set(days)).toEqual(new Set(['2026-01-01', '2026-01-21', '2026-01-22']))
     expect(days).toHaveLength(3)
+  })
+
+  it("puts an evening kata on the learner's own date", async () => {
+    const days = await loadPracticeDays(db, userId, 'Pacific/Kiritimati')
+
+    expect(new Set(days)).toEqual(new Set(['2026-01-02', '2026-01-22', '2026-01-23']))
+  })
+
+  it('groups in every time zone the route accepts', async () => {
+    const known = await client<{ name: string }[]>`SELECT name FROM pg_timezone_names`
+    const names = new Set(known.map((z) => z.name))
+
+    expect(Intl.supportedValuesOf('timeZone').filter((zone) => !names.has(zone))).toEqual([])
   })
 
   it('reports nothing for a learner with no sessions', async () => {
