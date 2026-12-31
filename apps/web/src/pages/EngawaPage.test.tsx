@@ -246,6 +246,27 @@ describe('EngawaPage', () => {
     expect(screen.queryByText(/OK · exit/)).not.toBeInTheDocument()
   })
 
+  it('says the code did not run when the sandbox is down', async () => {
+    const u = userEvent.setup()
+    mockedRun.mockRejectedValue(new ApiError(503, 'sandbox_unavailable'))
+
+    asUser()
+    renderAt('/engawa')
+
+    await u.click(screen.getByRole('button', { name: /Run/ }))
+
+    expect(await screen.findByText(/The sandbox is not answering, so your code did not run/)).toBeInTheDocument()
+    expect(screen.getByText('Error · did not run')).toBeInTheDocument()
+  })
+
+  it('renders one editor and one output pane on desktop', () => {
+    asUser()
+    renderAt('/engawa')
+
+    expect(screen.getAllByTestId('code-editor')).toHaveLength(1)
+    expect(screen.getAllByRole('region', { name: 'Output' })).toHaveLength(1)
+  })
+
   it('shows the real exit code when the program ran and failed', async () => {
     const u = userEvent.setup()
     mockedRun.mockResolvedValue(runResult({ stderr: 'boom', exitCode: 2 }))
@@ -361,6 +382,14 @@ describe('EngawaPage', () => {
     })
     afterEach(() => {
       window.innerWidth = desktopWidth
+    })
+
+    it('renders one editor and one output pane', () => {
+      asUser()
+      renderAt('/engawa')
+
+      expect(screen.getAllByTestId('code-editor')).toHaveLength(1)
+      expect(screen.getAllByRole('region', { name: 'Output' })).toHaveLength(1)
     })
 
     it('moves Run, Ask the sensei and the status into the run bar, leaving the selectors on top', () => {

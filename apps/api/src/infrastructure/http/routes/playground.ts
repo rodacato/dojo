@@ -132,6 +132,11 @@ playgroundRoutes.post(
       authed,
     })
 
+    if (result.failure === 'unavailable') {
+      log.error('playground.sandbox_unavailable', { language, version, reason: result.stderr })
+      return c.json({ error: 'sandbox_unavailable' }, 503)
+    }
+
     return c.json({
       stdout: result.stdout,
       stderr: result.stderr,
