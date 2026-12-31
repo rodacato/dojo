@@ -240,7 +240,7 @@ describe('EngawaPage', () => {
         )
       ).length,
     ).toBeGreaterThan(0)
-    expect(screen.getByText('Error · did not run')).toBeInTheDocument()
+    expect(screen.getByText('Error · no result')).toBeInTheDocument()
     expect(screen.queryByText(/exit 1/)).not.toBeInTheDocument()
     // Distinct from the success path — no OK chip leaked.
     expect(screen.queryByText(/OK · exit/)).not.toBeInTheDocument()
@@ -256,7 +256,7 @@ describe('EngawaPage', () => {
     await u.click(screen.getByRole('button', { name: /Run/ }))
 
     expect(await screen.findByText(/The sandbox is not answering, so your code did not run/)).toBeInTheDocument()
-    expect(screen.getByText('Error · did not run')).toBeInTheDocument()
+    expect(screen.getByText('Error · no result')).toBeInTheDocument()
   })
 
   it('renders one editor and one output pane on desktop', () => {

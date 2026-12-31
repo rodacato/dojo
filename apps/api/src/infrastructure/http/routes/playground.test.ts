@@ -192,6 +192,15 @@ describe('POST /engawa/run', () => {
     expect(await res.json()).toEqual({ error: 'sandbox_unavailable' })
   })
 
+  it('tells a run that timed out apart from a sandbox that is down', async () => {
+    enqueueRun.mockResolvedValue({ ...runResult(), exitCode: 1, timedOut: true, failure: 'unavailable' })
+
+    const res = await post('/engawa/run', VALID_RUN)
+
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({ error: 'sandbox_timeout' })
+  })
+
   it('still returns stderr and the exit code when the snippet itself fails', async () => {
     enqueueRun.mockResolvedValue({ ...runResult(), stderr: 'NameError', exitCode: 1 })
 
