@@ -1,6 +1,6 @@
-import type { KataType } from '@dojo/shared'
+import { KATA_DURATION_LIMITS, type KataDurationLimit, type KataType } from '@dojo/shared'
 
-export type Duration = 5 | 10 | 20
+export type Duration = KataDurationLimit
 
 export interface KataFilters {
   duration: Duration
@@ -8,7 +8,7 @@ export interface KataFilters {
   language: string
 }
 
-export const DURATIONS: Duration[] = [5, 10, 20]
+export const DURATIONS: readonly Duration[] = KATA_DURATION_LIMITS
 
 const KEY = 'dojo_kata_filters'
 const TYPES = new Set(['', 'code', 'review', 'chat', 'whiteboard'])

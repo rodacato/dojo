@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { KATA_DURATION_LIMITS } from '@dojo/shared'
 import { KATAS, type SeedKata } from './katas'
 import { validateKatas } from './seed'
 
@@ -67,5 +68,10 @@ describe('validateKatas', () => {
   it('rejects an order kata that is not a review kata', () => {
     const kata: SeedKata = { ...KATAS.find((k) => k.rubric?.answer?.shape === 'order')!, type: 'code' }
     expect(() => validateKatas([kata])).toThrow(/order kata/)
+  })
+
+  it('publishes no kata longer than the last limit Choose a kata offers', () => {
+    const unreachable = KATAS.filter((k) => k.duration > Math.max(...KATA_DURATION_LIMITS))
+    expect(unreachable.map((k) => k.title)).toEqual([])
   })
 })

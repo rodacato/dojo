@@ -11,6 +11,13 @@ interface ChangelogEntry {
 
 const ENTRIES: ChangelogEntry[] = [
   {
+    date: '2026-12-30',
+    phase: 'Practice',
+    title: 'Room for the long katas',
+    description:
+      'Choose a kata now goes up to 45 minutes. The whiteboard katas all ran longer than the old limit, so nobody could open one. Engawa also fits a phone now, and says so when the sandbox is down instead of blaming your code.',
+  },
+  {
     date: '2026-11-05',
     phase: 'Self-hosted',
     title: 'The playground runs code for members only',
