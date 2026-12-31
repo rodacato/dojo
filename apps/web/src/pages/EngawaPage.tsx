@@ -514,7 +514,7 @@ function RunStatusChip({ run }: Readonly<{ run: RunState }>) {
   }
   return (
     <span className="font-mono text-xs tracking-[0.08em] uppercase text-danger-text border border-danger/40 bg-danger/10 px-2 py-0.5 rounded-sm tabular-nums">
-      {run.exitCode == null ? 'Error · did not run' : `Error · exit ${run.exitCode}`}
+      {run.exitCode == null ? 'Error · no result' : `Error · exit ${run.exitCode}`}
     </span>
   )
 }
@@ -591,6 +591,8 @@ function describeApiError(err: ApiError): string {
       return 'Code is too large. Keep it under 16 KB.'
     case 'sandbox_unavailable':
       return 'The sandbox is not answering, so your code did not run. Try again in a moment.'
+    case 'sandbox_timeout':
+      return 'The run took too long, or the sandbox is busy. Check for slow code, then try again.'
     case 'Not found':
       return 'The playground is currently offline.'
     default:
