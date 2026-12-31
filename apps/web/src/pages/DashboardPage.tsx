@@ -190,7 +190,7 @@ function StreakCard({
       </div>
       <p className="flex items-baseline gap-2.5 mt-2">
         <span className="font-mono text-4xl md:text-5xl text-primary tracking-tight tabular-nums">{streak}</span>
-        <span className="font-mono text-secondary text-sm">days</span>
+        <span className="font-mono text-secondary text-sm">{streak === 1 ? 'day' : 'days'}</span>
       </p>
       <div className={`grid grid-cols-7 gap-2 mt-3.5 md:mt-4.5 ${compact ? 'md:max-w-102.5' : ''}`}>
         {week.map((active, i) => (
