@@ -31,6 +31,7 @@ export interface SessionWithKata {
   finalAttempt: SessionAttempt | null
   answer: RevealedAnswer | null
   earnedPieces: PieceId[]
+  shared: boolean
 }
 
 export type GivenAnswer =

@@ -284,6 +284,17 @@ practiceRoutes.post('/sessions/:id/share', requireAuth, uuidParam('id', { error:
   return c.json({ ok: true })
 })
 
+practiceRoutes.delete('/sessions/:id/share', requireAuth, uuidParam('id', { error: 'Session not found' }), async (c) => {
+  const sessionId = c.req.param('id')!
+
+  const session = await useCases.getSession.execute(SessionId(sessionId))
+  if (!session) return c.json({ error: 'Session not found' }, 404)
+  if (session.userId !== c.get('user').id) return c.json({ error: 'Forbidden' }, 403)
+
+  await db.update(sessions).set({ sharedAt: null }).where(eq(sessions.id, sessionId))
+  return c.json({ ok: true })
+})
+
 practiceRoutes.get('/sessions/:id', requireAuth, uuidParam('id', { error: 'Session not found' }), async (c) => {
   const user = c.get('user') as { id: string }
   const sessionId = c.req.param('id')!
@@ -306,9 +317,11 @@ practiceRoutes.get('/sessions/:id', requireAuth, uuidParam('id', { error: 'Sessi
 
   const finalAttempt = sessionAttempts.find((a) => a.isFinalEvaluation) ?? sessionAttempts[0] ?? null
   const earnedPieces = await useCases.piecesEarnedInSession(sessionId)
+  const [sharing] = await db.select({ sharedAt: sessions.sharedAt }).from(sessions).where(eq(sessions.id, sessionId))
 
   return c.json({
     id: session.id,
+    shared: !!sharing?.sharedAt,
     body: session.body,
     status: session.status,
     startedAt: session.startedAt.toISOString(),

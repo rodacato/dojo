@@ -90,7 +90,7 @@ shareRoutes.get('/share/:sessionId{[^/]+\\.png$}', async (c) => {
     .where(and(eq(sessions.id, sessionId), isNotNull(sessions.sharedAt)))
     .limit(1)
 
-  // Same gate as the JSON endpoint: the card is cached as immutable, so an
+  // Same gate as the JSON endpoint: the card is cached, so an
   // unfinished session must never be rendered with the needs_work fallback.
   if (!row || (row.status !== 'completed' && row.status !== 'failed')) {
     return c.json({ error: 'Session not found' }, 404)
@@ -182,7 +182,7 @@ shareRoutes.get('/share/:sessionId{[^/]+\\.png$}', async (c) => {
     status: 200,
     headers: {
       'Content-Type': 'image/png',
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Cache-Control': 'public, max-age=300',
     },
   })
 })

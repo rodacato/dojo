@@ -159,13 +159,13 @@ describe('GET /share/:sessionId.png', () => {
     expect(db.select).not.toHaveBeenCalled()
   })
 
-  it('renders a 200 image/png with the long-cache header for an existing session', async () => {
+  it('renders a 200 image/png with a short cache, so unsharing takes effect, for an existing session', async () => {
     selectQueue.push([sessionRow()])
     const res = await makeApp().request(`/share/${SESSION_ID}.png`)
 
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toBe('image/png')
-    expect(res.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+    expect(res.headers.get('cache-control')).toBe('public, max-age=300')
     expect(Buffer.from(await res.arrayBuffer())).toEqual(Buffer.from('PNGDATA'))
     // The render pipeline actually ran (not short-circuited).
     expect(satoriMock).toHaveBeenCalledTimes(1)

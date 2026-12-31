@@ -64,6 +64,7 @@ function makeSession(overrides: Partial<SessionWithKata> = {}): SessionWithKata 
     finalAttempt: null,
     answer: null,
     earnedPieces: [],
+    shared: false,
     kata: {
       id: 'kata-1',
       title: 'Rate Limiter Design',
