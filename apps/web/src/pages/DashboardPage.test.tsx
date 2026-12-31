@@ -115,6 +115,14 @@ describe('DashboardPage', () => {
       expect(streak.compareDocumentPosition(belt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
+    it.each([[0, 'days'], [1, 'day'], [2, 'days']])('counts a streak of %i in %s', async (streak, unit) => {
+      mockedGetDashboard.mockResolvedValue(baseDashboard({ streak }))
+      renderDashboard()
+
+      const section = (await screen.findByRole('heading', { name: 'Current streak' })).closest('section')!
+      expect(within(section).getByText(unit)).toBeInTheDocument()
+    })
+
     it('spells out which days of this week have a kata', async () => {
       const iso = (d: Date) =>
         `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
