@@ -48,7 +48,7 @@ describe('GetKataOptions', () => {
     const deps = makeDeps()
     const useCase = new GetKataOptions(deps)
     const result = await useCase.execute({
-      userId: UserId('user-1'),
+      userId: UserId('user-1'), timeZone: 'UTC',
       filters: { mood: 'focused', maxDuration: 30 },
     })
 
@@ -66,7 +66,7 @@ describe('GetKataOptions', () => {
     })
     const useCase = new GetKataOptions(deps)
     await useCase.execute({
-      userId: UserId('user-1'),
+      userId: UserId('user-1'), timeZone: 'UTC',
       filters: { mood: 'focused' },
     })
 
@@ -84,7 +84,7 @@ describe('GetKataOptions', () => {
     })
     const useCase = new GetKataOptions(deps)
     await useCase.execute({
-      userId: UserId('user-1'),
+      userId: UserId('user-1'), timeZone: 'UTC',
       filters: { userLevel: 'senior', interests: ['backend'], randomness: 0.1 },
     })
 
@@ -100,7 +100,7 @@ describe('GetKataOptions', () => {
     deps.kataRepo.findEligible.mockResolvedValue([])
     const useCase = new GetKataOptions(deps)
     const result = await useCase.execute({
-      userId: UserId('user-1'),
+      userId: UserId('user-1'), timeZone: 'UTC',
       filters: {},
     })
 
@@ -110,7 +110,7 @@ describe('GetKataOptions', () => {
   it('leaves out today\'s kata before the learner opens it', async () => {
     const candidates = ['a', 'b', 'c'].map(micro)
     const deps = makeDeps({ pool: { candidates, todaysDailyKataId: null } })
-    await new GetKataOptions(deps).execute({ userId: UserId('user-1'), filters: { maxDuration: 5 }, now: NOW })
+    await new GetKataOptions(deps).execute({ userId: UserId('user-1'), timeZone: 'UTC', filters: { maxDuration: 5 }, now: NOW })
 
     const todays = pickTodaysKata(candidates, UserId('user-1'), NOW)!.kataId
     expect(deps.kataRepo.findEligible).toHaveBeenCalledWith(UserId('user-1'), { maxDuration: 5, excludeKataId: todays })
@@ -118,7 +118,7 @@ describe('GetKataOptions', () => {
 
   it('leaves out the kata started from today\'s entry once there is one', async () => {
     const deps = makeDeps({ pool: { candidates: ['a', 'b'].map(micro), todaysDailyKataId: KataId('started') } })
-    await new GetKataOptions(deps).execute({ userId: UserId('user-1'), filters: {}, now: NOW })
+    await new GetKataOptions(deps).execute({ userId: UserId('user-1'), timeZone: 'UTC', filters: {}, now: NOW })
 
     expect(deps.kataRepo.findEligible).toHaveBeenCalledWith(UserId('user-1'), { excludeKataId: 'started' })
   })

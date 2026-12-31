@@ -23,6 +23,8 @@ export const users = pgTable('users', {
   email: varchar('email', { length: 255 }),
   reminderEnabled: boolean('reminder_enabled').notNull().default(false),
   reminderHour: integer('reminder_hour').notNull().default(9),
+  // IANA name sent by the browser; null reads as UTC.
+  timeZone: varchar('time_zone', { length: 64 }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 

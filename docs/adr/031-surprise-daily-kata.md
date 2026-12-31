@@ -24,3 +24,10 @@ The daily habit depends on micro kata content, which is harder to write well tha
 ## Open questions
 - **Whether five minutes holds** is what the two-week trial in #193 measures. The nightly generator waits for it.
 - **Sensei calibration for three-sentence answers** (single pass, no follow-up) is unverified on real answers.
+
+## Amendment, 2026-12-30: whose day it is
+"Today" was the server's UTC day, while the page showed the learner's own date. In central Mexico the kata changed at 6 pm, and an evening kata was drawn under the next weekday. The browser now saves its IANA time zone on the user, and the daily kata, the streak, the week count, the activity days, the streak milestones and the reminder check all use that calendar day. A learner whose browser has not reported a zone stays in UTC.
+
+- **Past days are read again in the current zone**, because sessions keep the instant and not the date. Moving to another zone can shift an old kata to its neighbouring day.
+- **The belt still counts UTC days.** It replays the whole history, so following the zone could take a belt away from someone who travels.
+- **The reminder hour is still UTC**, as Settings says.

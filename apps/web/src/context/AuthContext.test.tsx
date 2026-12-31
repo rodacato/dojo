@@ -7,7 +7,7 @@ import { api } from '../lib/api'
 import { getToken, clearToken } from '../lib/auth-token'
 
 vi.mock('../lib/api', () => ({
-  api: { getMe: vi.fn(), logout: vi.fn() },
+  api: { getMe: vi.fn(), logout: vi.fn(), updatePreferences: vi.fn() },
 }))
 vi.mock('../lib/auth-token', () => ({
   getToken: vi.fn(),
@@ -15,6 +15,7 @@ vi.mock('../lib/auth-token', () => ({
 }))
 
 const mockedGetMe = vi.mocked(api.getMe)
+const mockedUpdatePreferences = vi.mocked(api.updatePreferences)
 const mockedLogout = vi.mocked(api.logout)
 const mockedGetToken = vi.mocked(getToken)
 const mockedClearToken = vi.mocked(clearToken)
@@ -47,6 +48,7 @@ function renderProvider() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mockedUpdatePreferences.mockResolvedValue({ ok: true })
 })
 
 describe('AuthProvider — bootstrap', () => {
@@ -120,5 +122,42 @@ describe('useAuth — default context', () => {
     render(<Probe />)
     expect(screen.getByTestId('user')).toHaveTextContent('anonymous')
     expect(screen.getByTestId('loading')).toHaveTextContent('true')
+  })
+})
+
+describe('AuthProvider — time zone', () => {
+  const here = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+  beforeEach(() => mockedGetToken.mockReturnValue('tok'))
+
+  it('saves the browser zone before the pages see the user', async () => {
+    let saved!: (v: { ok: boolean }) => void
+    mockedGetMe.mockResolvedValue({ ...user, timeZone: null })
+    mockedUpdatePreferences.mockReturnValue(new Promise((resolve) => { saved = resolve }))
+
+    renderProvider()
+
+    await waitFor(() => expect(mockedUpdatePreferences).toHaveBeenCalledWith({ timeZone: here }))
+    expect(screen.getByTestId('loading')).toHaveTextContent('true')
+    saved({ ok: true })
+    await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('sensei'))
+  })
+
+  it('writes nothing when the zone is already saved', async () => {
+    mockedGetMe.mockResolvedValue({ ...user, timeZone: here })
+
+    renderProvider()
+
+    await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('sensei'))
+    expect(mockedUpdatePreferences).not.toHaveBeenCalled()
+  })
+
+  it('still signs in when the zone cannot be saved', async () => {
+    mockedGetMe.mockResolvedValue({ ...user, timeZone: null })
+    mockedUpdatePreferences.mockRejectedValue(new Error('500'))
+
+    renderProvider()
+
+    await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('sensei'))
   })
 })

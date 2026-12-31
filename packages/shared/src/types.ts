@@ -77,6 +77,7 @@ export interface UserDTO {
   avatarUrl: string
   createdAt: string // ISO string
   isCreator?: boolean
+  timeZone?: string | null // IANA name; null until the browser reports one
 }
 
 export interface KataDTO {

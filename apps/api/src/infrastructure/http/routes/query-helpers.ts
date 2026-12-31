@@ -13,30 +13,3 @@ export function verdictSubquery() {
     LIMIT 1
   )`
 }
-
-/**
- * Calculate the current streak (consecutive days with sessions) from a list of date strings.
- * Looks backwards from today; if no session today, starts from yesterday.
- */
-export function calculateStreak(sessionDates: string[]): number {
-  if (sessionDates.length === 0) return 0
-
-  const dateSet = new Set(sessionDates)
-  const today = new Date().toISOString().slice(0, 10)
-  let streak = 0
-  const current = new Date()
-
-  // Start from today; if no session today, start from yesterday
-  if (!dateSet.has(today)) {
-    current.setDate(current.getDate() - 1)
-  }
-
-  while (true) {
-    const dateStr = current.toISOString().slice(0, 10)
-    if (!dateSet.has(dateStr)) break
-    streak++
-    current.setDate(current.getDate() - 1)
-  }
-
-  return streak
-}

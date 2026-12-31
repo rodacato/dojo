@@ -400,6 +400,7 @@ describe('GET /katas', () => {
     expect(getKataOptions).toHaveBeenCalledWith({
       userId: 'user-1',
       filters: { mood: 'focused', maxDuration: 20 },
+      timeZone: 'UTC',
     })
   })
 
@@ -411,6 +412,7 @@ describe('GET /katas', () => {
     expect(getKataOptions).toHaveBeenCalledWith({
       userId: 'user-1',
       filters: { maxDuration: 10, type: 'review', language: 'typescript' },
+      timeZone: 'UTC',
     })
   })
 
@@ -556,7 +558,7 @@ describe('POST /sessions/daily', () => {
 
     expect(res.status).toBe(201)
     expect(await res.json()).toEqual({ sessionId: SESSION_ID })
-    expect(pickDailyKata).toHaveBeenCalledWith('user-1')
+    expect(pickDailyKata).toHaveBeenCalledWith('user-1', 'UTC')
     expect(startSession).toHaveBeenCalledWith({ userId: 'user-1', kataId: KATA_UUID, variationId: 'var-1', daily: true })
   })
 
@@ -1378,6 +1380,22 @@ describe('POST /cron/reminders', () => {
 
       expect(await res.json()).toEqual({ sent: 1 })
       expect(resendSend).toHaveBeenCalledWith(expect.objectContaining({ to: 'c@x.com' }))
+    })
+
+    it("follows the learner's own weekend, not the UTC one", async () => {
+      const FRIDAY_EVENING_IN_MEXICO = new Date('2026-10-31T01:00:00.000Z')
+      vi.setSystemTime(FRIDAY_EVENING_IN_MEXICO)
+      mockConfig.RESEND_API_KEY = 'rk-live'
+      resendSend.mockResolvedValue({ id: 'em' })
+      selectResult.rows = [
+        { id: 'u1', username: 'a', email: 'a@x.com', goalWeeklyTarget: 3, timeZone: 'America/Mexico_City' },
+        { id: 'u2', username: 'b', email: 'b@x.com', goalWeeklyTarget: 3, timeZone: null },
+      ]
+
+      const res = await post('/cron/reminders', {}, { Authorization: 'Bearer cron-secret' })
+
+      expect(await res.json()).toEqual({ sent: 1 })
+      expect(resendSend).toHaveBeenCalledWith(expect.objectContaining({ to: 'a@x.com' }))
     })
 
     it('reminds everyone on a weekday', async () => {

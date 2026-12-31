@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import type { KataId, UserId } from '../shared/types'
 import type { Difficulty } from '../content/values'
 import type { UserPreferences } from '../identity/ports'
+import { dayKey, DEFAULT_TIME_ZONE, startOfDay } from './practice-day'
 
 export const MICRO_KATA_MAX_MINUTES = 5
 
@@ -24,14 +25,6 @@ export interface DailyPool {
 
 export interface DailyKataCandidatesPort {
   findDailyCandidates(userId: UserId, todayStart: Date): Promise<DailyPool>
-}
-
-export function startOfDay(now: Date): Date {
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate())
-}
-
-function dayKey(now: Date): string {
-  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
 }
 
 function practicedSince(candidate: DailyCandidate, since: Date): boolean {
@@ -78,10 +71,11 @@ export function pickTodaysKata(
   userId: UserId,
   now: Date,
   prefs: UserPreferences | null = null,
+  timeZone: string = DEFAULT_TIME_ZONE,
 ): DailyCandidate | null {
   const pool = preferFitting(preferFresh(candidates, now, (c) => c.lastPracticedBeforeToday), prefs)
   if (pool.length === 0) return null
-  const hash = createHash('sha256').update(`${userId}:${dayKey(now)}`).digest()
+  const hash = createHash('sha256').update(`${userId}:${dayKey(now, timeZone)}`).digest()
   return pool[hash.readUInt32BE(0) % pool.length]!
 }
 
@@ -91,8 +85,9 @@ export function pickOneMore(
   now: Date,
   prefs: UserPreferences | null = null,
   random: () => number = Math.random,
+  timeZone: string = DEFAULT_TIME_ZONE,
 ): DailyCandidate | null {
-  const notToday = candidates.filter((c) => !practicedSince(c, startOfDay(now)))
+  const notToday = candidates.filter((c) => !practicedSince(c, startOfDay(now, timeZone)))
   const pool = preferFitting(preferFresh(notToday.length > 0 ? notToday : candidates, now), prefs)
   if (pool.length === 0) return null
   return pool[Math.floor(random() * pool.length)]!
@@ -104,10 +99,11 @@ export function pickDailyKata(
   userId: UserId,
   now: Date,
   prefs: UserPreferences | null = null,
+  timeZone: string = DEFAULT_TIME_ZONE,
 ): DailyCandidate | null {
   return pool.todaysDailyKataId
-    ? pickOneMore(pool.candidates, now, prefs)
-    : pickTodaysKata(pool.candidates, userId, now, prefs)
+    ? pickOneMore(pool.candidates, now, prefs, Math.random, timeZone)
+    : pickTodaysKata(pool.candidates, userId, now, prefs, timeZone)
 }
 
 export function todaysKataId(
@@ -115,6 +111,7 @@ export function todaysKataId(
   userId: UserId,
   now: Date,
   prefs: UserPreferences | null = null,
+  timeZone: string = DEFAULT_TIME_ZONE,
 ): KataId | null {
-  return pool.todaysDailyKataId ?? pickTodaysKata(pool.candidates, userId, now, prefs)?.kataId ?? null
+  return pool.todaysDailyKataId ?? pickTodaysKata(pool.candidates, userId, now, prefs, timeZone)?.kataId ?? null
 }

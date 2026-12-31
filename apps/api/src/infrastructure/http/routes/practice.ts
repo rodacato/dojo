@@ -18,6 +18,7 @@ import { executionQueue, useCases } from '../../container'
 import { trackEvent } from '../../observability/metrics'
 import { db } from '../../persistence/drizzle/client'
 import { attempts, errors, playgroundRuns, sessions, userPreferences, users } from '../../persistence/drizzle/schema'
+import { DEFAULT_TIME_ZONE, isWeekend } from '../../../domain/practice/practice-day'
 import { requireAuth } from '../middleware/auth'
 import { kataRunLimiter } from '../middleware/scroll-execution-limiter'
 import { uuidParam } from '../middleware/uuidParam'
@@ -34,18 +35,13 @@ export const practiceRoutes = new Hono<AppEnv>()
 // ---------------------------------------------------------------------------
 
 practiceRoutes.get('/auth/me', requireAuth, (c) => {
-  const user = c.get('user') as {
-    id: string
-    githubId: string
-    username: string
-    avatarUrl: string
-    createdAt: Date
-  }
+  const user = c.get('user')
   return c.json({
     id: user.id,
     username: user.username,
     avatarUrl: user.avatarUrl,
     createdAt: user.createdAt.toISOString(),
+    timeZone: user.timeZone,
     isCreator: !!config.CREATOR_GITHUB_ID && user.githubId === config.CREATOR_GITHUB_ID,
   })
 })
@@ -126,7 +122,7 @@ const kataFiltersSchema = z.object({
 })
 
 practiceRoutes.get('/katas', requireAuth, async (c) => {
-  const user = c.get('user') as { id: string }
+  const user = c.get('user')
   const query = c.req.query()
   const parsed = kataFiltersSchema.safeParse({
     mood: query['mood'],
@@ -139,6 +135,7 @@ practiceRoutes.get('/katas', requireAuth, async (c) => {
   const exerciseList = await useCases.getKataOptions.execute({
     userId: UserId(user.id),
     filters: parsed.data,
+    timeZone: user.timeZone ?? DEFAULT_TIME_ZONE,
   })
 
   return c.json(
@@ -174,8 +171,8 @@ practiceRoutes.post('/sessions', requireAuth, async (c) => {
 
 // Today's surprise micro kata, or one more once a micro kata is done today (D53, D54).
 practiceRoutes.post('/sessions/daily', requireAuth, async (c) => {
-  const user = c.get('user') as { id: string }
-  const pick = await useCases.pickDailyKata.execute(UserId(user.id))
+  const user = c.get('user')
+  const pick = await useCases.pickDailyKata.execute(UserId(user.id), user.timeZone ?? DEFAULT_TIME_ZONE)
   if (!pick) return c.json({ error: 'No daily kata available' }, 404)
   return startKataSession(c, user.id, pick.kataId, true)
 })
@@ -553,9 +550,8 @@ practiceRoutes.post('/sessions/:id/retry-evaluation', requireAuth, uuidParam('id
 const DEFAULT_WEEKLY_GOAL = 3
 const WEEKEND_REMINDER_MIN_GOAL = 5
 
-function isRestDay(now: Date, goalWeeklyTarget: number | null): boolean {
-  const isWeekend = now.getUTCDay() === 0 || now.getUTCDay() === 6
-  return isWeekend && (goalWeeklyTarget ?? DEFAULT_WEEKLY_GOAL) < WEEKEND_REMINDER_MIN_GOAL
+function isRestDay(now: Date, goalWeeklyTarget: number | null, timeZone: string | null): boolean {
+  return isWeekend(now, timeZone ?? DEFAULT_TIME_ZONE) && (goalWeeklyTarget ?? DEFAULT_WEEKLY_GOAL) < WEEKEND_REMINDER_MIN_GOAL
 }
 
 practiceRoutes.post('/cron/reminders', async (c) => {
@@ -564,11 +560,8 @@ practiceRoutes.post('/cron/reminders', async (c) => {
     return c.json({ error: 'Unauthorized' }, 401)
   }
 
-  const currentHour = new Date().getUTCHours()
-
-  // Find users who have reminders enabled for this hour and haven't completed today
-  const todayStart = new Date()
-  todayStart.setUTCHours(0, 0, 0, 0)
+  const now = new Date()
+  const currentHour = now.getUTCHours()
 
   const eligibleUsers = await db
     .select({
@@ -576,6 +569,7 @@ practiceRoutes.post('/cron/reminders', async (c) => {
       username: users.username,
       email: users.email,
       goalWeeklyTarget: userPreferences.goalWeeklyTarget,
+      timeZone: users.timeZone,
     })
     .from(users)
     .leftJoin(userPreferences, eq(userPreferences.userId, users.id))
@@ -586,12 +580,13 @@ practiceRoutes.post('/cron/reminders', async (c) => {
         sql`${users.email} IS NOT NULL`,
         sql`${users.id} NOT IN (
           SELECT user_id FROM sessions
-          WHERE started_at >= ${todayStart}
+          WHERE DATE(started_at AT TIME ZONE 'UTC' AT TIME ZONE COALESCE(${users.timeZone}, 'UTC'))
+            = DATE(${now.toISOString()}::timestamptz AT TIME ZONE COALESCE(${users.timeZone}, 'UTC'))
         )`,
       ),
     )
 
-  const recipients = eligibleUsers.filter((user) => !isRestDay(new Date(), user.goalWeeklyTarget))
+  const recipients = eligibleUsers.filter((user) => !isRestDay(now, user.goalWeeklyTarget, user.timeZone))
 
   if (!config.RESEND_API_KEY || !config.RESEND_FROM_EMAIL || recipients.length === 0) {
     return c.json({ sent: 0 })

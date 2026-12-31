@@ -7,8 +7,9 @@ import { UserId } from '../../../domain/shared/types'
 import { toPublicPractitioner } from '@dojo/shared'
 import type { AppEnv } from '../app-env'
 import { isEligiblePractice } from '../../persistence/eligible-practice'
-import { loadPracticeDays } from '../../persistence/practice-metrics'
-import { verdictSubquery, calculateStreak } from './query-helpers'
+import { loadPracticeDays, practiceDay } from '../../persistence/practice-metrics'
+import { calculateStreak, DEFAULT_TIME_ZONE } from '../../../domain/practice/practice-day'
+import { verdictSubquery } from './query-helpers'
 
 export const profileRoutes = new Hono<AppEnv>()
 
@@ -26,18 +27,19 @@ profileRoutes.get('/u/:username', async (c) => {
   if (!user) return c.json({ error: 'User not found' }, 404)
 
   const userId = user.id
+  const timeZone = user.timeZone ?? DEFAULT_TIME_ZONE
   const ninetyDaysAgo = new Date()
   ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90)
 
   // Heatmap (90 days for profile)
   const heatmapRows = await db
     .select({
-      date: sql<string>`DATE(${sessions.startedAt})::text`,
+      date: practiceDay(timeZone),
       count: count(),
     })
     .from(sessions)
     .where(and(eq(sessions.userId, userId), isEligiblePractice(), gte(sessions.startedAt, ninetyDaysAgo)))
-    .groupBy(sql`DATE(${sessions.startedAt})`)
+    .groupBy(sql`1`)
 
   // Total practiced, any verdict
   const [totalRow] = await db
@@ -95,7 +97,7 @@ profileRoutes.get('/u/:username', async (c) => {
     .orderBy(desc(sessions.startedAt))
     .limit(10)
 
-  const streak = calculateStreak(await loadPracticeDays(db, userId))
+  const streak = calculateStreak(await loadPracticeDays(db, userId, timeZone), timeZone)
 
   // Milestones
   const badgeRows = await db
