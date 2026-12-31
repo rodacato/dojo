@@ -133,9 +133,9 @@ playgroundRoutes.post(
     })
 
     if (result.failure === 'unavailable') {
-      // A busy queue and an aborted run also arrive as unavailable; neither means the sandbox is down.
+      // A busy queue, a hung sandbox and a very slow compile all arrive as a timeout, so none of them can be blamed.
       const error = result.timedOut ? 'sandbox_timeout' : 'sandbox_unavailable'
-      log[result.timedOut ? 'warn' : 'error'](`playground.${error}`, { language, version, reason: result.stderr })
+      log.error(`playground.${error}`, { language, version, reason: result.stderr })
       return c.json({ error }, 503)
     }
 
