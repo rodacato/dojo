@@ -54,6 +54,11 @@ function presentFields<T extends object>(fields: T) {
   ) as { [K in keyof T]?: Exclude<T[K], undefined> }
 }
 
+// Node also accepts retired names, which make a query fail, and offsets, whose sign Postgres reads the other way.
+async function isDatabaseTimeZone(name: string) {
+  return (await db.execute(sql`SELECT 1 FROM pg_timezone_names WHERE name = ${name}`)).length > 0
+}
+
 preferencesRoutes.put('/preferences', requireAuth, async (c) => {
   const user = c.get('user') as { id: string }
   const body = await c.req.json()
@@ -61,6 +66,7 @@ preferencesRoutes.put('/preferences', requireAuth, async (c) => {
   if (!parsed.success) return c.json({ error: 'Invalid preferences' }, 400)
 
   const { reminderEnabled, reminderHour, email, level, interests, randomness, goalWeeklyTarget, timeZone } = parsed.data
+  if (timeZone && !(await isDatabaseTimeZone(timeZone))) return c.json({ error: 'Invalid preferences' }, 400)
   const userFields = presentFields({ reminderEnabled, reminderHour, email, timeZone })
   const practiceFields = presentFields({ level, interests, randomness, goalWeeklyTarget })
 

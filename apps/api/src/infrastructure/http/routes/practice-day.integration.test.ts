@@ -22,6 +22,7 @@ const NOW = new Date('2026-12-31T03:00:00Z')
 describe.skipIf(!url)('the practice day of a learner in Mexico City', () => {
   const token = randomUUID()
   const userId = randomUUID()
+  const username = `day-${userId.slice(0, 8)}`
   const kataId = randomUUID()
   const client = postgres(url ?? '', { max: 2 })
   const db = drizzle(client, { schema })
@@ -40,7 +41,7 @@ describe.skipIf(!url)('the practice day of a learner in Mexico City', () => {
   beforeAll(async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW })
     await migrate(db, { migrationsFolder: join(__dirname, '../../persistence/drizzle/migrations') })
-    await db.insert(users).values({ id: userId, githubId: `day-${userId}`, username: `day-${userId.slice(0, 8)}`, avatarUrl: 'https://example.test/a.png' })
+    await db.insert(users).values({ id: userId, githubId: `day-${userId}`, username, avatarUrl: 'https://example.test/a.png' })
     await db.insert(userSessions).values({ userId, tokenHash: hashSessionToken(token), expiresAt: new Date('2027-06-01') })
     await db.insert(katas).values({
       id: kataId, title: 'day kata', description: 'fixture', duration: 5, difficulty: 'easy', category: 'backend',
@@ -65,6 +66,7 @@ describe.skipIf(!url)('the practice day of a learner in Mexico City', () => {
     app = new Hono()
     app.route('/', dashboardRoutes)
     app.route('/', preferencesRoutes)
+    app.route('/', (await import('./profile')).profileRoutes)
   }, 30_000)
 
   afterAll(async () => {
@@ -84,8 +86,8 @@ describe.skipIf(!url)('the practice day of a learner in Mexico City', () => {
     expect(heatmapData.map((d) => d.date).sort()).toEqual(['2026-12-30', '2026-12-31'])
   })
 
-  it('refuses an invalid zone', async () => {
-    const res = await call('/preferences', { method: 'PUT', body: JSON.stringify({ timeZone: "UTC' --" }) })
+  it.each(["UTC' --", 'VST', '+05:30'])('refuses %s, which Node or Postgres would misread', async (timeZone) => {
+    const res = await call('/preferences', { method: 'PUT', body: JSON.stringify({ timeZone }) })
     expect(res.status).toBe(400)
   })
 
@@ -98,5 +100,12 @@ describe.skipIf(!url)('the practice day of a learner in Mexico City', () => {
     expect(data.streak).toBe(2)
     expect(data.todayComplete).toBe(true)
     expect(data.weeklyGoal.completed).toBe(2)
+  })
+
+  it("ends the public activity map on the learner's own today", async () => {
+    const profile = (await (await call(`/u/${username}`)).json()) as { today: string; heatmapData: { date: string }[] }
+
+    expect(profile.today).toBe('2026-12-30')
+    expect(profile.heatmapData.map((d) => d.date)).toContain(profile.today)
   })
 })
