@@ -21,4 +21,7 @@ export const share = {
 
   shareSession: (sessionId: string) =>
     request<{ ok: boolean }>(`/sessions/${sessionId}/share`, { method: 'POST' }),
+
+  unshareSession: (sessionId: string) =>
+    request<{ ok: boolean }>(`/sessions/${sessionId}/share`, { method: 'DELETE' }),
 }

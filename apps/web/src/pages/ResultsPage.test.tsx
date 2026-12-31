@@ -12,6 +12,7 @@ vi.mock('../lib/api', () => ({
     getFeedback: vi.fn(),
     retryEvaluation: vi.fn(),
     shareSession: vi.fn().mockResolvedValue({ ok: true }),
+    unshareSession: vi.fn().mockResolvedValue({ ok: true }),
   },
 }))
 
@@ -55,6 +56,7 @@ function makeSession(overrides: Partial<SessionWithKata> = {}): SessionWithKata 
     finalAttempt: null,
     answer: null,
     earnedPieces: [],
+    shared: false,
     ...overrides,
   }
 }
@@ -438,6 +440,30 @@ describe('ResultsPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't share this result.")
     expect(mockedApi.shareSession).toHaveBeenCalledWith('s1')
     expect(writeText).not.toHaveBeenCalled()
+  })
+
+  it('leaves the public link on screen when the browser refuses to copy it', async () => {
+    const user = userEvent.setup()
+    const writeText = vi.fn().mockRejectedValue(new DOMException('', 'NotAllowedError'))
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    mockedApi.getSession.mockResolvedValue(makeSession({ finalAttempt: makeAttempt({ verdict: 'passed' }) }))
+
+    renderAt('/results/s1')
+    await user.click(await screen.findByRole('button', { name: 'Share' }))
+
+    expect(await screen.findByRole('link', { name: /\/share\/s1$/ })).toHaveAttribute('href', '/share/s1')
+  })
+
+  it('stops sharing a result shared earlier', async () => {
+    const user = userEvent.setup()
+    mockedApi.getSession.mockResolvedValue(makeSession({ shared: true, finalAttempt: makeAttempt({ verdict: 'passed' }) }))
+
+    renderAt('/results/s1')
+    await user.click(await screen.findByRole('button', { name: 'Stop sharing' }))
+
+    expect(mockedApi.unshareSession).toHaveBeenCalledWith('s1')
+    expect(await screen.findByText(/Share makes this result public/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /\/share\/s1$/ })).not.toBeInTheDocument()
   })
 
   it('shows the verdict once, with no share preview repeating it', async () => {

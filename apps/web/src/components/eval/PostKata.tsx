@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { Verdict } from '@dojo/shared'
 import { api, type GivenAnswer, type RevealedAnswer, type SessionWithKata } from '../../lib/api'
 import { parseInsight } from '../../lib/parse-insight'
@@ -203,11 +203,15 @@ export function KataContext({ session, answered }: Readonly<{ session: SessionWi
 }
 
 // D54 and D60: Done is the main way out; one more kata and sharing are there, not pushed.
-export function PostKataActions({ sessionId }: Readonly<{ sessionId: string }>) {
+export function PostKataActions({
+  sessionId,
+  alreadyShared = false,
+}: Readonly<{ sessionId: string; alreadyShared?: boolean }>) {
   const navigate = useNavigate()
   const [starting, setStarting] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [shareFailed, setShareFailed] = useState(false)
+  const [shared, setShared] = useState(alreadyShared)
+  const [shareError, setShareError] = useState<string | null>(null)
 
   async function oneMore() {
     setStarting(true)
@@ -221,11 +225,12 @@ export function PostKataActions({ sessionId }: Readonly<{ sessionId: string }>) 
 
   async function share() {
     const url = `${globalThis.location.origin}/share/${sessionId}`
-    setShareFailed(false)
+    setShareError(null)
     try {
       await api.shareSession(sessionId)
+      setShared(true)
     } catch {
-      setShareFailed(true)
+      setShareError("We couldn't share this result. Try again.")
       return
     }
     if (navigator.share) {
@@ -237,7 +242,17 @@ export function PostKataActions({ sessionId }: Readonly<{ sessionId: string }>) 
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      // Clipboard unavailable: the shared page is linked from the public profile.
+      // The browser may refuse after a slow request; the public link stays on screen.
+    }
+  }
+
+  async function stopSharing() {
+    setShareError(null)
+    try {
+      await api.unshareSession(sessionId)
+      setShared(false)
+    } catch {
+      setShareError("We couldn't stop sharing. This result is still public. Try again.")
     }
   }
 
@@ -254,10 +269,19 @@ export function PostKataActions({ sessionId }: Readonly<{ sessionId: string }>) 
           {copied ? 'Link copied!' : 'Share'}
         </Button>
       </div>
-      {shareFailed ? (
-        <p role="alert" className="paper-note text-danger-text">We couldn&apos;t share this result. Try again.</p>
+      {shareError && <p role="alert" className="paper-note text-danger-text">{shareError}</p>}
+      {shared ? (
+        <div>
+          <p className="paper-note wrap-anywhere">
+            This result is public at{' '}
+            <Link to={`/share/${sessionId}`} className="text-accent-text underline">
+              {globalThis.location.host}/share/{sessionId}
+            </Link>
+          </p>
+          <Button variant="link" size="lg" onClick={stopSharing}>Stop sharing</Button>
+        </div>
       ) : (
-        <p className="paper-note">Share makes this result public to anyone with the link.</p>
+        <p className="paper-note">Share makes this result public and links it from your profile.</p>
       )}
     </nav>
   )

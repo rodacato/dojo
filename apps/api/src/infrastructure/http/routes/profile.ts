@@ -134,8 +134,9 @@ profileRoutes.get('/u/:username', async (c) => {
       kataTitle: s.kataTitle,
       kataType: s.kataType,
       difficulty: s.difficulty,
-      verdict: s.verdict ?? null,
-      status: s.status,
+      // The privacy page promises a verdict is published only when shared, and a failed status would give it away.
+      verdict: s.sharedAt ? (s.verdict ?? null) : null,
+      status: s.sharedAt ? s.status : 'completed',
       startedAt: s.startedAt.toISOString(),
       completedAt: s.completedAt ? s.completedAt.toISOString() : null,
     })),

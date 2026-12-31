@@ -114,7 +114,7 @@ export function ResultsPage() {
                 </div>
               )}
               <FeedbackSection sessionId={sessionId} />
-              <PostKataActions sessionId={sessionId} />
+              <PostKataActions sessionId={sessionId} alreadyShared={session.shared} />
             </>
           )
         }

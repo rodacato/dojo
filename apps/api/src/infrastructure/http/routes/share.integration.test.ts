@@ -57,7 +57,7 @@ describe.skipIf(!url)('sharing a result against Postgres', () => {
     await db.insert(variations).values({ id: variationId, kataId, ownerRole: 'role', ownerContext: 'context' })
     await db.insert(sessions).values(sessionIds.map((id, i) => ({
       id, userId: owner.id, kataId, variationId, body: '',
-      status: id === active ? 'active' : 'completed',
+      status: { [active]: 'active', [untouched]: 'failed' }[id] ?? 'completed',
       startedAt: new Date(Date.now() - i * 60_000),
       completedAt: id === active ? null : new Date(),
     })))
@@ -107,6 +107,29 @@ describe.skipIf(!url)('sharing a result against Postgres', () => {
     expect((await app.request(`/og/kata/${finished}`, { headers: CRAWLER })).status).toBe(200)
     expect(await status(`/share/${untouched}`)).toBe(404)
     expect(await profileIds()).toEqual([finished, null])
+  })
+
+  it('keeps the verdict of what was not shared off the public profile', async () => {
+    const profile = (await (await app.request(`/u/${username}`)).json()) as {
+      recentSessions: { verdict: string | null; status: string }[]
+    }
+    expect(profile.recentSessions.map((s) => [s.verdict, s.status])).toEqual([['passed', 'completed'], [null, 'completed']])
+  })
+
+  it('takes a result back when its owner stops sharing it', async () => {
+    const unshare = (who: { token: string }) =>
+      app.request(`/sessions/${finished}/share`, { method: 'DELETE', headers: as(who) })
+    const isShared = async () =>
+      ((await (await app.request(`/sessions/${finished}`, { headers: as(owner) })).json()) as { shared: boolean }).shared
+
+    expect((await unshare(stranger)).status).toBe(403)
+    expect(await isShared()).toBe(true)
+    expect((await unshare(owner)).status).toBe(200)
+    expect(await isShared()).toBe(false)
+    expect(await status(`/share/${finished}`)).toBe(404)
+    expect(await status(`/share/${finished}.png`)).toBe(404)
+
+    await share(owner, finished)
   })
 
   it('answers for a private profile as for a handle nobody has', async () => {
