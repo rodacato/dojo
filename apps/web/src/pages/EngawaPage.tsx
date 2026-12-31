@@ -592,7 +592,7 @@ function describeApiError(err: ApiError): string {
     case 'sandbox_unavailable':
       return 'The sandbox is not answering, so your code did not run. Try again in a moment.'
     case 'sandbox_timeout':
-      return 'The run took too long, or the sandbox is busy. Check for slow code, then try again.'
+      return 'The sandbox took too long to answer. It may be busy. Try again in a moment.'
     case 'Not found':
       return 'The playground is currently offline.'
     default:
