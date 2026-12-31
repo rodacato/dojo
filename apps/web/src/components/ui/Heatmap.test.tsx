@@ -1,37 +1,20 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { render } from '@testing-library/react'
 
 import { Heatmap, heatmapIntensity } from './Heatmap'
 
-// The component derives its date window from `new Date()` at render time, so the
-// only way to assert against concrete dates (tooltips, which cell a count lands
-// in) is to pin the clock. Noon UTC keeps toISOString().slice(0,10) on the same
-// calendar day regardless of the jsdom timezone.
-const NOW = new Date('2026-06-21T12:00:00.000Z')
+const TODAY = '2026-06-21'
 
 function dayOffset(daysAgo: number): string {
-  const d = new Date(NOW)
-  d.setDate(d.getDate() - daysAgo)
-  return d.toISOString().slice(0, 10)
+  return new Date(Date.parse(TODAY) - daysAgo * 86_400_000).toISOString().slice(0, 10)
 }
 
-const TODAY = dayOffset(0)
-
-function renderHeatmap(props: Parameters<typeof Heatmap>[0]) {
-  const { container } = render(<Heatmap {...props} />)
+function renderHeatmap(props: Omit<Parameters<typeof Heatmap>[0], 'today'>) {
+  const { container } = render(<Heatmap {...props} today={TODAY} />)
   const grid = container.firstElementChild as HTMLElement
   const cells = Array.from(grid.children) as HTMLElement[]
   return { grid, cells }
 }
-
-beforeEach(() => {
-  vi.useFakeTimers()
-  vi.setSystemTime(NOW)
-})
-
-afterEach(() => {
-  vi.useRealTimers()
-})
 
 describe('Heatmap', () => {
   it('renders one cell per day in the default 30-day window', () => {

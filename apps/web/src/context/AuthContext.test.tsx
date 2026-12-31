@@ -152,6 +152,15 @@ describe('AuthProvider — time zone', () => {
     expect(mockedUpdatePreferences).not.toHaveBeenCalled()
   })
 
+  it('signs in without the zone when saving it hangs', async () => {
+    mockedGetMe.mockResolvedValue({ ...user, timeZone: null })
+    mockedUpdatePreferences.mockReturnValue(new Promise(() => {}))
+
+    renderProvider()
+
+    await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('sensei'), { timeout: 3000 })
+  })
+
   it('still signs in when the zone cannot be saved', async () => {
     mockedGetMe.mockResolvedValue({ ...user, timeZone: null })
     mockedUpdatePreferences.mockRejectedValue(new Error('500'))

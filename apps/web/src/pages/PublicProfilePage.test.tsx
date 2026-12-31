@@ -30,6 +30,7 @@ function makeProfile(overrides: Partial<PublicProfileData> = {}): PublicProfileD
       languages: ['ts', 'sql'],
     },
     streak: 7,
+    today: '2026-06-20',
     heatmapData: [{ date: '2026-06-20', count: 3 }],
     recentSessions: [
       {

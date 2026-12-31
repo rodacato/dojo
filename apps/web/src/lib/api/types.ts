@@ -89,6 +89,7 @@ export interface PublicProfileData {
     languages: string[]
   }
   streak: number
+  today: string
   heatmapData: HeatmapDayDTO[]
   recentSessions: PublicSessionDTO[]
   milestones: Array<{

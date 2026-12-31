@@ -8,7 +8,7 @@ import { toPublicPractitioner } from '@dojo/shared'
 import type { AppEnv } from '../app-env'
 import { isEligiblePractice } from '../../persistence/eligible-practice'
 import { loadPracticeDays, practiceDay } from '../../persistence/practice-metrics'
-import { calculateStreak, DEFAULT_TIME_ZONE } from '../../../domain/practice/practice-day'
+import { calculateStreak, dayKey, DEFAULT_TIME_ZONE } from '../../../domain/practice/practice-day'
 import { verdictSubquery } from './query-helpers'
 
 export const profileRoutes = new Hono<AppEnv>()
@@ -125,6 +125,7 @@ profileRoutes.get('/u/:username', async (c) => {
       languages: langRows.map((r) => r.lang),
     },
     streak,
+    today: dayKey(new Date(), timeZone),
     heatmapData: heatmapRows.map((r) => ({ date: r.date, count: Number(r.count) })),
     recentSessions: recentRows.map((s) => ({
       id: s.id,

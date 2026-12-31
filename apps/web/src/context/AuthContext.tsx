@@ -9,11 +9,15 @@ interface AuthContextValue {
   logout: () => Promise<void>
 }
 
-// Saved before the first page asks for data, so "today" is already the learner's own.
+const ZONE_SAVE_WAIT_MS = 2000
+
+// Saved before the first page asks for data, so "today" is already the learner's own; a slow save never holds the app.
 async function withBrowserTimeZone(user: UserDTO): Promise<UserDTO> {
   const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
   if (!timeZone || user.timeZone === timeZone) return user
-  return api.updatePreferences({ timeZone }).then(() => ({ ...user, timeZone }), () => user)
+  const saved = api.updatePreferences({ timeZone }).then(() => ({ ...user, timeZone }), () => user)
+  const waited = new Promise<UserDTO>((resolve) => { setTimeout(() => resolve(user), ZONE_SAVE_WAIT_MS) })
+  return Promise.race([saved, waited])
 }
 
 const AuthContext = createContext<AuthContextValue>({ user: null, loading: true, logout: async () => {} })

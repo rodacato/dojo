@@ -122,7 +122,7 @@ export function PublicProfilePage() {
 
         <section>
           <SectionEyebrow title="Activity" />
-          <Heatmap data={profile.heatmapData} days={90} />
+          <Heatmap data={profile.heatmapData} days={90} today={profile.today} />
           <div className="flex items-center justify-between gap-4 mt-3 font-mono text-xs text-secondary">
             <span>Each square is one day. Brighter = more kata.</span>
             <HeatmapLegend />
