@@ -118,7 +118,7 @@ const OFFERINGS = [
   },
   {
     title: 'Choose a kata',
-    body: 'Up to 20 minutes. Set the time, type and language, then pick one of up to three katas.',
+    body: 'Up to 45 minutes. Set the time, type and language, then pick one of up to three katas.',
   },
   {
     title: 'Belts',

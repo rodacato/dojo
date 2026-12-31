@@ -133,3 +133,7 @@ export const milestoneDTOSchema = z.object({
   earnedAt: z.iso.datetime(),
   contextRef: z.string().nullable(),
 })
+
+/** The limits Choose a kata offers, in minutes. The last one has to reach the longest published kata. */
+export const KATA_DURATION_LIMITS = [5, 10, 20, 45] as const
+export type KataDurationLimit = (typeof KATA_DURATION_LIMITS)[number]

@@ -141,7 +141,7 @@ export function KatasPage() {
           <form aria-label="Kata constraints" aria-busy={status === 'finding'} onSubmit={handleFind} className="mt-8 max-md:mt-6 border-t border-border">
             <fieldset className="py-6 min-w-0">
               <legend className="paper-eyebrow float-left w-full mb-3">Maximum duration</legend>
-              <div className="clear-both grid grid-cols-3 gap-2">
+              <div className="clear-both grid grid-cols-4 gap-2">
                 {DURATIONS.map((value) => (
                   <button
                     key={value}
@@ -264,7 +264,7 @@ function ChoiceForm({
                 {[`${kata.duration}m`, kata.type, ...kata.language.map(languageLabel), kata.difficulty].join(' · ')}
               </span>
               <span id={`desc-${kata.id}`} className="text-[13px] leading-normal text-secondary line-clamp-3">
-                {withInlineCode(kata.description)}
+                {withInlineCode(withoutCodeBlocks(kata.description))}
               </span>
             </span>
           </label>
@@ -284,6 +284,10 @@ function ChoiceForm({
 
 function languageLabel(value: string) {
   return LANGUAGES.find((l) => l.value === value)?.label ?? value
+}
+
+function withoutCodeBlocks(text: string) {
+  return text.replace(/```[\s\S]*?(?:```|$)/g, '…')
 }
 
 function withInlineCode(text: string) {

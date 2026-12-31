@@ -57,11 +57,11 @@ beforeEach(() => {
 })
 
 describe('KatasPage (Choose a kata)', () => {
-  it('offers 5, 10 and 20 minutes, with Find waiting for one', () => {
+  it('offers 5, 10, 20 and 45 minutes, with Find waiting for one', () => {
     renderPage()
 
     const durations = within(screen.getByRole('group', { name: 'Maximum duration' })).getAllByRole('button')
-    expect(durations.map((b) => b.textContent)).toEqual(['5m', '10m', '20m'])
+    expect(durations.map((b) => b.textContent)).toEqual(['5m', '10m', '20m', '45m'])
     expect(screen.getByLabelText('Type')).toHaveValue('')
     expect(screen.getByLabelText('Language')).toHaveValue('')
     expect(screen.getByRole('button', { name: 'Find katas →' })).toBeDisabled()
@@ -141,7 +141,7 @@ describe('KatasPage (Choose a kata)', () => {
   })
 
   it('ignores remembered constraints it no longer offers', () => {
-    remember({ duration: 45, type: 'code', language: '' })
+    remember({ duration: 30, type: 'code', language: '' })
     renderPage()
 
     expect(mockedApi.getKatas).not.toHaveBeenCalled()
@@ -204,5 +204,31 @@ describe('KatasPage (Choose a kata)', () => {
     await user.click(screen.getByRole('button', { name: 'Start kata →' }))
     expect(mockedApi.startSession).toHaveBeenLastCalledWith('k2')
     expect(mockedApi.getKatas).toHaveBeenCalledTimes(1)
+  })
+
+  it('finds whiteboard kata within 45 minutes', async () => {
+    const user = userEvent.setup()
+    mockedApi.getKatas.mockResolvedValue([kata('w1', 'The Schema Design Interview', { type: 'whiteboard', duration: 45 })])
+    renderPage()
+
+    await user.click(duration('45m'))
+    await user.selectOptions(screen.getByLabelText('Type'), 'whiteboard')
+    await user.click(screen.getByRole('button', { name: /Find katas/ }))
+
+    expect(await screen.findByText('The Schema Design Interview')).toBeInTheDocument()
+    expect(mockedApi.getKatas).toHaveBeenCalledWith({ maxDuration: 45, type: 'whiteboard' })
+  })
+
+  it('leaves fenced code out of the summary and keeps the inline code around it', async () => {
+    remember({ duration: 20, type: '', language: '' })
+    const description = 'Reads the `JWT` on login:\n```json\n{ "plan": "pro" }\n```\nThen trusts `plan`.'
+    mockedApi.getKatas.mockResolvedValue([kata('k1', 'The JWT Misconception', { description })])
+    const { container } = renderPage()
+    await screen.findByText('The JWT Misconception')
+
+    const summary = container.querySelector('#desc-k1')!
+    expect(summary.textContent).not.toContain('`')
+    expect(summary.textContent).not.toContain('json')
+    expect([...summary.querySelectorAll('code')].map((c) => c.textContent)).toEqual(['JWT', 'plan'])
   })
 })

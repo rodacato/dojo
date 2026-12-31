@@ -20,3 +20,6 @@ Advanced (D56, [ADR 031](031-surprise-daily-kata.md)) gave one kata inside the l
 
 ## Consequences
 Kata longer than 20 minutes cannot be reached from the app until a longer mode is designed; they stay published. Every option list costs nothing, but every Start still spends the operator's LLM tokens. Rollback: drop the chooser for the D56 page; the `is_daily` column is harmless to keep.
+
+## Amendment, 2026-12-30: a 45-minute limit
+The 20-minute ceiling left 26 of 111 published kata out of reach, every whiteboard kata among them. The Whiteboard filter could only come back empty, the dashboard named whiteboard as the type most avoided, and the Architect milestone could not be earned. Choose a kata now offers 45 minutes beside 5, 10 and 20: the longest published kata, not a separate long mode. It is still a maximum, so shorter kata appear under it too. A seed test fails if a kata is ever published past the last limit.
