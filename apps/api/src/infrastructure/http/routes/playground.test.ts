@@ -183,6 +183,24 @@ describe('POST /engawa/run', () => {
     })
   })
 
+  it('answers 503 without the internal error when the sandbox is unavailable', async () => {
+    enqueueRun.mockResolvedValue({ ...runResult(), stderr: 'fetch failed', exitCode: 1, failure: 'unavailable' })
+
+    const res = await post('/engawa/run', VALID_RUN)
+
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({ error: 'sandbox_unavailable' })
+  })
+
+  it('still returns stderr and the exit code when the snippet itself fails', async () => {
+    enqueueRun.mockResolvedValue({ ...runResult(), stderr: 'NameError', exitCode: 1 })
+
+    const res = await post('/engawa/run', VALID_RUN)
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ stderr: 'NameError', exitCode: 1 })
+  })
+
   it('enqueues the run with exactly the parsed language/version/code', async () => {
     await post('/engawa/run', VALID_RUN)
     expect(enqueueRun).toHaveBeenCalledTimes(1)

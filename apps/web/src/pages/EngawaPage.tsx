@@ -338,36 +338,38 @@ export function EngawaPage() {
         {!isMobile && <div className="ml-auto flex items-center gap-3">{runControls}</div>}
       </div>
 
-      {/* Editor + output side-by-side (VSCode feel). Stacks vertically on
-          mobile; the Separator handle is draggable in both directions. */}
+      {/* One layout at a time: the panel group sets display inline, so a class cannot hide it. */}
       <div className="flex-1 min-h-0">
-        <PanelGroup orientation="horizontal" className="h-full hidden md:flex">
-          <Panel defaultSize={62} minSize={30}>
-            <CodeEditor
-              value={code}
-              onChange={setCode}
-              language={runtime.editorLanguage}
-              placeholder="write some code and hit run"
-            />
-          </Panel>
-          <PanelResizeHandle className="w-px bg-border hover:bg-secondary cursor-col-resize transition-colors" />
-          <Panel defaultSize={38} minSize={20}>
-            <OutputPane run={run} />
-          </Panel>
-        </PanelGroup>
-        <div className="flex flex-col h-full md:hidden">
-          <div className="flex-1 min-h-0">
-            <CodeEditor
-              value={code}
-              onChange={setCode}
-              language={runtime.editorLanguage}
-              placeholder="write some code and hit run"
-            />
+        {isMobile ? (
+          <div className="flex flex-col h-full">
+            <div className="flex-1 min-h-0">
+              <CodeEditor
+                value={code}
+                onChange={setCode}
+                language={runtime.editorLanguage}
+                placeholder="write some code and hit run"
+              />
+            </div>
+            <div className="border-t border-border/30 max-h-[40vh] overflow-y-auto">
+              <OutputPane run={run} />
+            </div>
           </div>
-          <div className="border-t border-border/30 max-h-[40vh] overflow-y-auto">
-            <OutputPane run={run} />
-          </div>
-        </div>
+        ) : (
+          <PanelGroup orientation="horizontal" className="h-full">
+            <Panel defaultSize={62} minSize={30}>
+              <CodeEditor
+                value={code}
+                onChange={setCode}
+                language={runtime.editorLanguage}
+                placeholder="write some code and hit run"
+              />
+            </Panel>
+            <PanelResizeHandle className="w-px bg-border hover:bg-secondary cursor-col-resize transition-colors" />
+            <Panel defaultSize={38} minSize={20}>
+              <OutputPane run={run} />
+            </Panel>
+          </PanelGroup>
+        )}
       </div>
 
       {/* Turnstile widget — renders inline only when Cloudflare decides a
@@ -587,6 +589,8 @@ function describeApiError(err: ApiError): string {
       return 'That language is not available in the playground.'
     case 'code_too_large':
       return 'Code is too large. Keep it under 16 KB.'
+    case 'sandbox_unavailable':
+      return 'The sandbox is not answering, so your code did not run. Try again in a moment.'
     case 'Not found':
       return 'The playground is currently offline.'
     default:
