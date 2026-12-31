@@ -13,6 +13,13 @@ const ENTRIES: ChangelogEntry[] = [
   {
     date: '2026-12-30',
     phase: 'Practice',
+    title: 'You decide what is public',
+    description:
+      'A result gets its public page when you press Share, not before. Links you sent earlier need you to share that result again. Settings can now make your whole profile private.',
+  },
+  {
+    date: '2026-12-30',
+    phase: 'Practice',
     title: 'Your day ends at your midnight',
     description:
       "Today's kata, your streak and your week used to follow UTC, so an evening kata in Mexico counted for tomorrow. They now follow the time zone of your browser.",

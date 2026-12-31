@@ -51,14 +51,16 @@ interface Preferences {
   interests: string[]
   randomness: number
   goalWeeklyTarget: number
+  profilePrivate: boolean
 }
 
-type Section = 'practice' | 'reminders'
+type Section = 'privacy' | 'practice' | 'reminders'
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error' | 'offline'
 
-const SECTIONS: readonly Section[] = ['practice', 'reminders']
+const SECTIONS: readonly Section[] = ['privacy', 'practice', 'reminders']
 
 const SECTION_FIELDS = {
+  privacy: ['profilePrivate'],
   practice: ['level', 'interests', 'randomness', 'goalWeeklyTarget'],
   reminders: ['reminderEnabled', 'reminderHour', 'email'],
 } as const satisfies Record<Section, ReadonlyArray<keyof Preferences>>
@@ -79,7 +81,7 @@ export function SettingsPage() {
   const [prefs, setPrefs] = useState<Preferences | null>(null)
   const [accepted, setAccepted] = useState<Preferences | null>(null)
   const [belt, setBelt] = useState<BeltDTO | null>(null)
-  const [statuses, setStatuses] = useState<Record<Section, SaveStatus>>({ practice: 'idle', reminders: 'idle' })
+  const [statuses, setStatuses] = useState<Record<Section, SaveStatus>>({ privacy: 'idle', practice: 'idle', reminders: 'idle' })
   const [reminderDetailsInvalid, setReminderDetailsInvalid] = useState(false)
   const [reminderFieldsVersion, setReminderFieldsVersion] = useState(0)
   const [prefsFailed, setPrefsFailed] = useState(false)
@@ -270,7 +272,12 @@ export function SettingsPage() {
 
   return (
     <SettingsShell summary={saveSummary(statuses, reminderDetailsInvalid)}>
-      <Section title="Account">
+      <Section
+        title="Account"
+        busy={statuses.privacy === 'saving'}
+        headingRef={(el) => { headings.current.privacy = el }}
+        footer={sectionStatus('privacy')}
+      >
         <div className="flex items-start md:items-center gap-4 mb-5">
           <BeltRingAvatar src={user.avatarUrl} rank={belt?.rank} monogram={user.username.charAt(0)} size={64} alt="" />
           <div className="min-w-0">
@@ -288,21 +295,33 @@ export function SettingsPage() {
           </div>
         </div>
         <div className="flex gap-x-6 flex-wrap mb-3">
-          <Link to={`/u/${user.username}`} className={buttonClasses({ variant: 'link', size: 'lg' })}>
-            View public profile →
-          </Link>
+          {!accepted?.profilePrivate && (
+            <Link to={`/u/${user.username}`} className={buttonClasses({ variant: 'link', size: 'lg' })}>
+              View public profile →
+            </Link>
+          )}
           <Button variant="link" size="lg" onClick={() => setShowLogoutModal(true)}>
             Sign out
           </Button>
         </div>
-        <p className="paper-note wrap-anywhere">
-          Your profile is public at{' '}
-          <Link to={`/u/${user.username}`} className="text-accent-text underline">
-            {globalThis.location.host}/u/{user.username}
-          </Link>
-        </p>
+        {accepted?.profilePrivate ? (
+          <p className="paper-note">Your profile is private. Its page answers as if it did not exist.</p>
+        ) : (
+          <p className="paper-note wrap-anywhere">
+            Your profile is public at{' '}
+            <Link to={`/u/${user.username}`} className="text-accent-text underline">
+              {globalThis.location.host}/u/{user.username}
+            </Link>
+          </p>
+        )}
         <div className="border-t border-border mt-5 pt-4">
-          <CheckboxRow title="Make profile private" note="Profile privacy is not available yet." checked={false} disabled />
+          <CheckboxRow
+            title="Make profile private"
+            note="Results you already shared stay public."
+            checked={prefs?.profilePrivate ?? false}
+            disabled={!prefs}
+            onChange={(profilePrivate) => edit('privacy', { profilePrivate })}
+          />
         </div>
       </Section>
 

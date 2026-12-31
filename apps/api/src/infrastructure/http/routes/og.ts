@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, isNotNull, sql } from 'drizzle-orm'
 import { db } from '../../persistence/drizzle/client'
 import { sessions, katas, attempts, users } from '../../persistence/drizzle/schema'
 import { config } from '../../../config'
@@ -80,7 +80,7 @@ ogRoutes.get('/og/kata/:sessionId', async (c) => {
     .from(sessions)
     .innerJoin(katas, eq(sessions.kataId, katas.id))
     .innerJoin(users, eq(sessions.userId, users.id))
-    .where(and(eq(sessions.id, sessionId), eq(sessions.status, 'completed')))
+    .where(and(eq(sessions.id, sessionId), eq(sessions.status, 'completed'), isNotNull(sessions.sharedAt)))
     .limit(1)
 
   if (!row) return c.redirect(`${config.WEB_URL}/kata/${sessionId}/result`)
@@ -111,7 +111,7 @@ ogRoutes.get('/og/u/:username', async (c) => {
     where: eq(users.username, username),
   })
 
-  if (!user) return c.redirect(`${config.WEB_URL}/u/${username}`)
+  if (!user || user.profilePrivate) return c.redirect(`${config.WEB_URL}/u/${username}`)
 
   return c.html(ogHtml({
     title: `@${user.username} | dojo_`,

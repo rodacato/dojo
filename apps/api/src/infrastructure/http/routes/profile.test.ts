@@ -290,6 +290,7 @@ describe('GET /u/:username', () => {
       recent: [
         {
           id: 'session-1',
+          sharedAt: completedAt,
           status: 'completed',
           startedAt,
           completedAt,
@@ -300,6 +301,7 @@ describe('GET /u/:username', () => {
         },
         {
           id: 'session-2',
+          sharedAt: null,
           status: 'completed',
           startedAt,
           completedAt: null,
@@ -315,7 +317,7 @@ describe('GET /u/:username', () => {
     const res = await app.request('/u/kenji')
     const body = (await res.json()) as {
       recentSessions: Array<{
-        id: string
+        id: string | null
         kataTitle: string
         verdict: string | null
         completedAt: string | null
@@ -335,7 +337,7 @@ describe('GET /u/:username', () => {
         completedAt: completedAt.toISOString(),
       },
       {
-        id: 'session-2',
+        id: null,
         kataTitle: 'Reverse',
         kataType: 'CODE',
         difficulty: 'medium',

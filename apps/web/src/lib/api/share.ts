@@ -18,4 +18,7 @@ export const share = {
   // an ApiError instead of a session-expired redirect.
   getShareCard: (sessionId: string) =>
     request<ShareData>(`/share/${sessionId}`, { redirectOnAuth: false }),
+
+  shareSession: (sessionId: string) =>
+    request<{ ok: boolean }>(`/sessions/${sessionId}/share`, { method: 'POST' }),
 }

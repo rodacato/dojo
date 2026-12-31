@@ -150,7 +150,7 @@ export function PublicProfilePage() {
             <div>
               {profile.recentSessions.map((s) => (
                 <DenseSessionRow
-                  key={s.id}
+                  key={s.startedAt}
                   type={s.kataType as KataType}
                   difficulty={s.difficulty as Difficulty}
                   title={s.kataTitle}
@@ -158,7 +158,7 @@ export function PublicProfilePage() {
                   status={s.status}
                   startedAt={s.startedAt}
                   completedAt={s.completedAt}
-                  onClick={() => navigate(`/share/${s.id}`)}
+                  onClick={s.id ? () => navigate(`/share/${s.id}`) : undefined}
                 />
               ))}
             </div>

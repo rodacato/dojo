@@ -26,6 +26,7 @@ export const profile = {
       interests: string[]
       randomness: number
       goalWeeklyTarget: number
+      profilePrivate: boolean
     }>('/preferences'),
 
   updatePreferences: (prefs: {
@@ -37,6 +38,7 @@ export const profile = {
     randomness?: number
     goalWeeklyTarget?: number
     timeZone?: string
+    profilePrivate?: boolean
   }) =>
     request<{ ok: boolean }>('/preferences', {
       method: 'PUT',

@@ -207,6 +207,7 @@ export function PostKataActions({ sessionId }: Readonly<{ sessionId: string }>) 
   const navigate = useNavigate()
   const [starting, setStarting] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [shareFailed, setShareFailed] = useState(false)
 
   async function oneMore() {
     setStarting(true)
@@ -220,6 +221,13 @@ export function PostKataActions({ sessionId }: Readonly<{ sessionId: string }>) 
 
   async function share() {
     const url = `${globalThis.location.origin}/share/${sessionId}`
+    setShareFailed(false)
+    try {
+      await api.shareSession(sessionId)
+    } catch {
+      setShareFailed(true)
+      return
+    }
     if (navigator.share) {
       await navigator.share({ url }).catch(() => {})
       return
@@ -229,7 +237,7 @@ export function PostKataActions({ sessionId }: Readonly<{ sessionId: string }>) 
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      // Clipboard unavailable: the share page is still reachable from history.
+      // Clipboard unavailable: the shared page is linked from the public profile.
     }
   }
 
@@ -246,6 +254,11 @@ export function PostKataActions({ sessionId }: Readonly<{ sessionId: string }>) 
           {copied ? 'Link copied!' : 'Share'}
         </Button>
       </div>
+      {shareFailed ? (
+        <p role="alert" className="paper-note text-danger-text">We couldn&apos;t share this result. Try again.</p>
+      ) : (
+        <p className="paper-note">Share makes this result public to anyone with the link.</p>
+      )}
     </nav>
   )
 }

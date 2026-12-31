@@ -25,6 +25,7 @@ export const users = pgTable('users', {
   reminderHour: integer('reminder_hour').notNull().default(9),
   // IANA name sent by the browser; null reads as UTC.
   timeZone: varchar('time_zone', { length: 64 }),
+  profilePrivate: boolean('profile_private').notNull().default(false),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
@@ -81,6 +82,8 @@ export const sessions = pgTable('sessions', {
   level: varchar('level', { length: 20 }).$type<LearnerLevel>(),
   startedAt: timestamp('started_at').defaultNow().notNull(),
   completedAt: timestamp('completed_at'),
+  // Set when the owner shares the result; the public share page exists only from then on.
+  sharedAt: timestamp('shared_at'),
 })
 
 export const attempts = pgTable('attempts', {

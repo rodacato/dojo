@@ -173,6 +173,16 @@ describe('PublicProfilePage', () => {
     expect(await screen.findByText('share page')).toBeInTheDocument()
   })
 
+  it('lists a kata that was not shared without opening anything', async () => {
+    const [row] = makeProfile().recentSessions
+    getPublicProfile.mockResolvedValue(makeProfile({ recentSessions: [{ ...row!, id: null }] }))
+
+    renderProfile()
+
+    expect(await screen.findByText('Reverse a linked list')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Reverse a linked list/ })).not.toBeInTheDocument()
+  })
+
   it('renders the not-found error for a 404 response', async () => {
     getPublicProfile.mockRejectedValue(new ApiError(404, 'not_found'))
 

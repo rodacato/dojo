@@ -269,6 +269,21 @@ practiceRoutes.post('/sessions/:id/ws-ticket', requireAuth, uuidParam('id', { er
   return c.json({ ticket: issueWsTicket(user.id, sessionId) })
 })
 
+// The owner's Share: the public page of a result exists only after this.
+practiceRoutes.post('/sessions/:id/share', requireAuth, uuidParam('id', { error: 'Session not found' }), async (c) => {
+  const sessionId = c.req.param('id')!
+
+  const session = await useCases.getSession.execute(SessionId(sessionId))
+  if (!session) return c.json({ error: 'Session not found' }, 404)
+  if (session.userId !== c.get('user').id) return c.json({ error: 'Forbidden' }, 403)
+  if (session.status !== 'completed' && session.status !== 'failed') {
+    return c.json({ error: 'Only a finished kata can be shared' }, 409)
+  }
+
+  await db.update(sessions).set({ sharedAt: new Date() }).where(eq(sessions.id, sessionId))
+  return c.json({ ok: true })
+})
+
 practiceRoutes.get('/sessions/:id', requireAuth, uuidParam('id', { error: 'Session not found' }), async (c) => {
   const user = c.get('user') as { id: string }
   const sessionId = c.req.param('id')!

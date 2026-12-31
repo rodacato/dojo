@@ -20,11 +20,13 @@ interface RowContent {
 }
 
 type RowTarget =
-  | { onClick: () => void; to?: never; linkState?: never }
+  | { onClick: (() => void) | undefined; to?: never; linkState?: never }
   | { to: string; linkState?: unknown; onClick?: never }
 
 const ROW_CLASSES =
-  'w-full min-h-22 md:min-h-14 py-3.5 md:py-2.5 px-1 md:px-2 grid grid-cols-[minmax(0,1fr)_auto_1rem] md:flex items-center gap-x-3 gap-y-2 md:gap-x-4 border-b border-border hover:bg-surface transition-colors text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent'
+  'w-full min-h-22 md:min-h-14 py-3.5 md:py-2.5 px-1 md:px-2 grid grid-cols-[minmax(0,1fr)_auto_1rem] md:flex items-center gap-x-3 gap-y-2 md:gap-x-4 border-b border-border text-left'
+const TARGET_CLASSES =
+  'hover:bg-surface transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent'
 
 export function DenseSessionRow({
   type,
@@ -39,7 +41,8 @@ export function DenseSessionRow({
   highlightUser = false,
   ...target
 }: Readonly<RowContent & RowTarget>) {
-  const className = `${ROW_CLASSES} ${highlightUser ? 'bg-elevated' : ''}`
+  const opens = target.to !== undefined || target.onClick !== undefined
+  const className = `${ROW_CLASSES} ${opens ? TARGET_CLASSES : ''} ${highlightUser ? 'bg-elevated' : ''}`
   const contents = (
     <>
       <span className="col-span-2 row-start-1 md:flex-1 min-w-0 text-primary text-sm md:text-[15px] font-medium wrap-anywhere">
@@ -70,7 +73,7 @@ export function DenseSessionRow({
         </>
       )}
       <span aria-hidden className="col-start-3 row-start-1 self-start md:self-center w-4 shrink-0 text-right text-accent-text">
-        ↗
+        {opens && '↗'}
       </span>
     </>
   )
@@ -82,6 +85,7 @@ export function DenseSessionRow({
       </Link>
     )
   }
+  if (target.onClick === undefined) return <div className={className}>{contents}</div>
   return (
     <button type="button" onClick={target.onClick} className={className}>
       {contents}

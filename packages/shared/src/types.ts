@@ -182,8 +182,9 @@ export interface SessionSummaryDTO {
   startedAt: string
 }
 
-/** Public-profile session row — adds status + completedAt on top of summary. */
-export interface PublicSessionDTO extends SessionSummaryDTO {
+/** Public-profile session row. The id is there only when the owner shared the result. */
+export interface PublicSessionDTO extends Omit<SessionSummaryDTO, 'id'> {
+  id: string | null
   status: string
   completedAt: string | null
 }
@@ -255,7 +256,9 @@ export type EvaluationServerMessage =
 export type HistoryOutcome = 'passed' | 'passed_with_notes' | 'needs_work' | 'expired' | 'no_evaluation'
 export type HistoryOutcomeFilter = 'all' | HistoryOutcome
 
-export interface HistorySessionDTO extends PublicSessionDTO {
+export interface HistorySessionDTO extends SessionSummaryDTO {
+  status: string
+  completedAt: string | null
   outcome: HistoryOutcome
 }
 

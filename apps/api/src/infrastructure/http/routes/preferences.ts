@@ -26,6 +26,7 @@ preferencesRoutes.get('/preferences', requireAuth, async (c) => {
     reminderEnabled: row.reminderEnabled,
     reminderHour: row.reminderHour,
     email: row.email,
+    profilePrivate: row.profilePrivate,
     level: prefs?.level ?? 'mid',
     interests: prefs?.interests ?? [],
     randomness: prefs?.randomness ?? 0.3,
@@ -46,6 +47,7 @@ const preferencesSchema = z.object({
   randomness: z.number().min(0).max(1).optional(),
   goalWeeklyTarget: z.number().int().min(1).max(7).optional(),
   timeZone: z.string().max(64).refine(isTimeZone).optional(),
+  profilePrivate: z.boolean().optional(),
 })
 
 function presentFields<T extends object>(fields: T) {
@@ -65,9 +67,9 @@ preferencesRoutes.put('/preferences', requireAuth, async (c) => {
   const parsed = preferencesSchema.safeParse(body)
   if (!parsed.success) return c.json({ error: 'Invalid preferences' }, 400)
 
-  const { reminderEnabled, reminderHour, email, level, interests, randomness, goalWeeklyTarget, timeZone } = parsed.data
-  if (timeZone && !(await isDatabaseTimeZone(timeZone))) return c.json({ error: 'Invalid preferences' }, 400)
-  const userFields = presentFields({ reminderEnabled, reminderHour, email, timeZone })
+  const { level, interests, randomness, goalWeeklyTarget, ...account } = parsed.data
+  if (account.timeZone && !(await isDatabaseTimeZone(account.timeZone))) return c.json({ error: 'Invalid preferences' }, 400)
+  const userFields = presentFields(account)
   const practiceFields = presentFields({ level, interests, randomness, goalWeeklyTarget })
 
   if (Object.keys(userFields).length > 0) {

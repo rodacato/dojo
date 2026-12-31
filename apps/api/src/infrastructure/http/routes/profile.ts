@@ -24,7 +24,8 @@ profileRoutes.get('/u/:username', async (c) => {
     where: eq(users.username, username),
   })
 
-  if (!user) return c.json({ error: 'User not found' }, 404)
+  // A private profile answers like a handle nobody has.
+  if (!user || user.profilePrivate) return c.json({ error: 'User not found' }, 404)
 
   const userId = user.id
   const timeZone = user.timeZone ?? DEFAULT_TIME_ZONE
@@ -83,6 +84,7 @@ profileRoutes.get('/u/:username', async (c) => {
   const recentRows = await db
     .select({
       id: sessions.id,
+      sharedAt: sessions.sharedAt,
       status: sessions.status,
       startedAt: sessions.startedAt,
       completedAt: sessions.completedAt,
@@ -128,7 +130,7 @@ profileRoutes.get('/u/:username', async (c) => {
     today: dayKey(new Date(), timeZone),
     heatmapData: heatmapRows.map((r) => ({ date: r.date, count: Number(r.count) })),
     recentSessions: recentRows.map((s) => ({
-      id: s.id,
+      id: s.sharedAt ? s.id : null,
       kataTitle: s.kataTitle,
       kataType: s.kataType,
       difficulty: s.difficulty,

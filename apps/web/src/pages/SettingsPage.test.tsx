@@ -43,6 +43,7 @@ function basePrefs(overrides: Partial<Prefs> = {}): Prefs {
     reminderEnabled: false,
     reminderHour: 9,
     email: null,
+    profilePrivate: false,
     level: 'mid',
     interests: ['backend'],
     randomness: 0.5,
@@ -644,13 +645,29 @@ describe('SettingsPage', () => {
   })
 
   describe('privacy', () => {
-    it('stays unavailable and says so', async () => {
+    it('makes the profile private and stops linking to it once saved', async () => {
+      const u = userEvent.setup()
       mockedGetPreferences.mockResolvedValue(basePrefs())
+      mockedUpdatePreferences.mockResolvedValue({ ok: true })
 
       renderSettings()
+      await u.click(await screen.findByRole('checkbox', { name: 'Make profile private' }))
 
-      expect(await screen.findByRole('checkbox', { name: 'Make profile private' })).toBeDisabled()
-      expect(screen.getByText('Profile privacy is not available yet.')).toBeInTheDocument()
+      expect(mockedUpdatePreferences).toHaveBeenCalledWith({ profilePrivate: true })
+      expect(await screen.findByText(/Your profile is private\./)).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /View public profile/ })).not.toBeInTheDocument()
+    })
+
+    it('still says the profile is public when the change could not be saved', async () => {
+      const u = userEvent.setup()
+      mockedGetPreferences.mockResolvedValue(basePrefs())
+      mockedUpdatePreferences.mockRejectedValue(new Error('500'))
+
+      renderSettings()
+      await u.click(await screen.findByRole('checkbox', { name: 'Make profile private' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't save privacy.")
+      expect(screen.getByText(/Your profile is public at/)).toBeInTheDocument()
     })
   })
 
