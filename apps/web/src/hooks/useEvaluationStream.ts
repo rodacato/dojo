@@ -42,14 +42,22 @@ export function useEvaluationStream(sessionId: string) {
   const latestResult = useRef<EvaluationResult | null>(null)
   const latestExecResult = useRef<ExecutionResult | undefined>(undefined)
 
-  const unmounted = useRef(false)
+  // Only the newest connection may touch the state: StrictMode and a reconnect both leave an older one behind.
+  const connection = useRef(0)
+
+  const closeSocket = useCallback(() => {
+    connection.current += 1
+    const ws = wsRef.current
+    wsRef.current = null
+    ws?.close()
+  }, [])
 
   const openSocket = useCallback((ticket: string) => {
-    if (unmounted.current) return
     const ws = new WebSocket(`${WS_URL}/ws/sessions/${sessionId}?ticket=${encodeURIComponent(ticket)}`)
     wsRef.current = ws
 
     ws.onmessage = (event) => {
+      if (wsRef.current !== ws) return
       const msg = JSON.parse(event.data as string) as EvaluationServerMessage
 
       switch (msg.type) {
@@ -109,17 +117,19 @@ export function useEvaluationStream(sessionId: string) {
       }
     }
 
-    ws.onerror = () =>
+    ws.onerror = () => {
+      if (wsRef.current !== ws) return
       setState((prev) => ({
         status: 'error',
         code: 'WS_ERROR',
         message: 'Connection error',
         tokens: partialTokens(prev),
       }))
+    }
     ws.onclose = (e) => {
       // 1000 is a clean close initiated by either peer after we're done (complete/error).
       // Anything else while we still expected tokens is an unexpected drop — surface it.
-      if (e.code === 1000) return
+      if (e.code === 1000 || wsRef.current !== ws) return
       setState((prev) => {
         if (prev.status === 'complete' || prev.status === 'error') return prev
         return {
@@ -134,18 +144,24 @@ export function useEvaluationStream(sessionId: string) {
 
   // An expired sign-in surfaces here, as a 401 on the ticket that request() already handles.
   const connect = useCallback(() => {
+    closeSocket()
+    const current = connection.current
     setState({ status: 'connecting' })
     api.getWsTicket(sessionId).then(
-      ({ ticket }) => openSocket(ticket),
-      () =>
+      ({ ticket }) => {
+        if (connection.current === current) openSocket(ticket)
+      },
+      () => {
+        if (connection.current !== current) return
         setState({
           status: 'error',
           code: 'WS_ERROR',
           message: 'Could not open the connection. You can reconnect.',
           tokens: '',
-        }),
+        })
+      },
     )
-  }, [sessionId, openSocket])
+  }, [sessionId, openSocket, closeSocket])
 
   const sendMessage = useCallback((message: EvaluationClientMessage) => {
     wsRef.current?.send(JSON.stringify(message))
@@ -165,13 +181,7 @@ export function useEvaluationStream(sessionId: string) {
     [sendMessage],
   )
 
-  useEffect(() => {
-    unmounted.current = false
-    return () => {
-      unmounted.current = true
-      wsRef.current?.close()
-    }
-  }, [])
+  useEffect(() => closeSocket, [closeSocket])
 
   return { state, connect, submit, reconnect }
 }

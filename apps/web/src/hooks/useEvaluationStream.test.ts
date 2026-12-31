@@ -1,3 +1,4 @@
+import { StrictMode, useEffect } from 'react'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEvaluationStream } from './useEvaluationStream'
@@ -351,5 +352,40 @@ describe('useEvaluationStream', () => {
     unmount()
 
     expect(ws.closed).toBe(true)
+  })
+
+  it('keeps one socket when StrictMode mounts the page twice', async () => {
+    const { result } = renderHook(
+      () => {
+        const stream = useEvaluationStream(SESSION)
+        const { connect } = stream
+        useEffect(() => connect(), [connect])
+        return stream
+      },
+      { wrapper: StrictMode },
+    )
+    await act(() => vi.waitFor(() => FakeWebSocket.last()))
+    await act(async () => {})
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(FakeWebSocket.instances).toHaveLength(1)
+    act(() => FakeWebSocket.last().emit({ type: 'ready' }))
+    expect(result.current.state).toEqual({ status: 'ready' })
+  })
+
+  it('ignores the old socket after connecting again', async () => {
+    const { result } = setup()
+    await connectSocket(result)
+    const old = FakeWebSocket.last()
+    act(() => result.current.connect())
+    await act(() => vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(2)))
+
+    expect(old.closed).toBe(true)
+    act(() => old.emit({ type: 'ready' }))
+    act(() => old.onclose?.({ code: 1006 }))
+    expect(result.current.state).toEqual({ status: 'connecting' })
+
+    act(() => FakeWebSocket.last().emit({ type: 'ready' }))
+    expect(result.current.state).toEqual({ status: 'ready' })
   })
 })
